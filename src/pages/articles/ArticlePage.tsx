@@ -1,42 +1,32 @@
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
+import Arrow from '../../components/Arrow';
+import Authors from '../../components/Authors';
 import { projects } from '../projectsData';
-
-
+import NotFound from '../NotFound';
 import './ArticlePage.css';
 
 export default function ArticlePage() {
   const { slug } = useParams<{ slug: string }>();
-  // Find the project by matching the link (slug)
   const project = projects.find(p => p.link === `/research/${slug}`);
 
-  if (!project) {
-    return <div style={{ padding: '2rem' }}>Article not found.</div>;
-  }
-
-  // Use real authors, journal, date from project data
-  const authors = project.authors || 'Unknown';
-  const journal = project.journal;
-  const date = project.date;
+  if (!project) return <NotFound />;
 
   return (
-    <div className="article-page">
-      <div className="article-hero">
-        <h1>{project.title}</h1>
-        <div className="article-meta">
-          <div><strong>Authors:</strong> {authors}</div>
-          {journal && (
-            <div><strong>Journal:</strong> {journal}</div>
-          )}
-          {date && (
-            <div><strong>Date:</strong> {new Date(date).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })}</div>
-          )}
-        </div>
-      </div>
-      <div className="article-abstract">
-        <strong>Abstract:</strong>
-        <p>{project.abstract}</p>
-      </div>
-     
-    </div>
+    <article className="page article">
+      <Link to="/research" className="article-back"><Arrow /> All research</Link>
+      <h1 className="page-title">{project.title}</h1>
+      <section className="split">
+        <h2>Authors</h2>
+        <p><Authors names={project.authors} /></p>
+      </section>
+      <section className="split">
+        <h2>{project.journal ? 'Journal' : 'Status'}</h2>
+        <p>{project.journal ?? project.tags.join(', ')}</p>
+      </section>
+      <section className="split">
+        <h2>Abstract</h2>
+        <p className="article-abstract">{project.abstract}</p>
+      </section>
+    </article>
   );
 }

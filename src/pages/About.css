@@ -1,404 +1,99 @@
-/* Subtle grey background on hover for links in about-profile-text */
-.about-profile-text a:hover {
-  background: #f2f2f2;
-  border-radius: 4px;
-  transition: background 0.18s;
-  text-decoration: underline;
-}
-.about-profile-text h2 {
-  margin-bottom: 0.0rem !important;
+.about-prose {
+  font-size: 1.08rem;
 }
 
-@media (max-width: 700px) {
-  .about-video-flex iframe {
-    width: 90vw !important;
-    max-width: 100% !important;
-    min-width: 0 !important;
-    height: auto !important;
-    aspect-ratio: 16/9 !important;
-    margin: 0 auto 1.2rem auto !important;
-    display: block !important;
-    box-sizing: border-box !important;
-  }
+.video {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  margin: 1.5rem 0 0.7rem;
+  border: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--tint);
 }
 
-@media (max-width: 700px) {
-
-  .about-profile-img {
-    width: 100vw !important;
-    max-width: 340px !important;
-    height: auto !important;
-    margin: 0 auto 1.2rem auto !important;
-    display: block !important;
-    box-sizing: border-box !important;
-  }
-}
-
-@media (max-width: 700px) {
-
-  .about-profile-row,
-  .about-profile-text-wrapper,
-  .about-video-flex {
-    flex-direction: column !important;
-    align-items: stretch !important;
-    width: 100% !important;
-    gap: 1.2rem !important;
-    padding-left: 5vw !important;
-    padding-right: 5vw !important;
-    padding-top: 0 !important;
-    box-sizing: border-box !important;
-  }
-
-  .about-profile-img {
-    width: 100vw !important;
-    max-width: 340px !important;
-    height: auto !important;
-    margin: 0 auto 1.2rem auto !important;
-    display: block !important;
-  }
-
-  .about-vertical-separator {
-    display: none !important;
-  }
-
-  .about-workshops,
-  .about-contact-card {
-    padding: 0.7rem 5vw 1.2rem 5vw !important;
-    margin-top: 0.7rem !important;
-    margin-bottom: 1.2rem !important;
-    width: 100% !important;
-    box-sizing: border-box !important;
-  }
-}
-
-@media (max-width: 700px) {
-  .about-profile-row {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 1.2rem;
-  }
-
-  .about-profile-img {
-    width: 98vw;
-    max-width: 340px;
-    height: auto;
-    margin: 0 auto 1.2rem auto;
-    display: block;
-  }
-
-  .about-profile-text-wrapper {
-    flex-direction: column;
-    gap: 0.7rem;
-    align-items: stretch;
-  }
-
-  .about-video-flex {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 1.2rem;
-  }
-
-  .about-vertical-separator {
-    display: none;
-  }
-
-  .about-workshops {
-    padding: 1.2rem 0.7rem;
-  }
-
-  .about-contact-card {
-    margin-top: 2rem;
-    margin-bottom: 1.2rem;
-    padding: 1.2rem 0.7rem;
-  }
-}
-
-.about-contact-card {
-  margin-top: 3.5rem;
-  margin-bottom: 2.5rem;
-}
-
-.about-video-flex iframe {
-  filter: grayscale(1);
-  border-radius: 14px;
-  transition: filter 0.3s;
-}
-
-.about-video-flex iframe:hover,
-.about-video-flex iframe:focus {
-  filter: grayscale(0);
-}
-
-.about-profile-text h2,
-.about-video-text h2,
-.about-workshops h2,
-.about-contact-card h2 {
-  font-size: 2.3rem;
-  font-weight: 600;
-  color: #222;
-  margin-bottom: 1.2rem;
-}
-
-.about-vertical-separator {
+.video-cover {
+  position: relative;
   display: block;
-  width: 3px;
-  min-height: 180px;
-  background: #eeeeee;
-  border-radius: 2px;
-  margin: 0 2.4rem;
-  align-self: stretch;
 }
 
-.about-profile-row {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 2.5rem;
-}
-
-.about-profile-row .about-profile-img {
-  margin-right: 0;
-}
-
-.about-profile-row .about-profile-text-wrapper {
-  display: flex;
-  flex-direction: row;
-  align-items: flex-start;
-}
-
-.about-profile-text-wrapper {
-  display: flex;
-  align-items: stretch;
-}
-
-
-.about-profile-text {
-  /* height: 100%; */
-  display: flex;
+.video-cover img {
   width: 100%;
-  margin-left: auto;
-  margin-right: auto;
-  /* margin-top: 2.2rem; */
-  /* margin-bottom: 2.5rem; */
-  background: none;
-  border-radius: 0;
-  border: none;
-  box-shadow: none;
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: left;
-  text-align: left;
-  /* padding: 2.5rem 2rem 1.5rem 2rem; */
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(1);
+  transition: filter 0.6s var(--ease), transform 0.9s var(--ease);
 }
 
-/* Contact card section layout for side-by-side address and details */
-.about-contact-flex {
-  display: flex;
-  flex-direction: row;
-  gap: 2.5rem;
-  justify-content: flex-start;
-  align-items: flex-start;
+.video-cover:hover img,
+.video-cover:focus-visible img {
+  filter: none;
+  transform: scale(1.02);
 }
 
-.about-contact-address {
-  min-width: 210px;
+.video-play {
+  position: absolute;
+  left: clamp(0.8rem, 3vw, 1.5rem);
+  bottom: clamp(0.8rem, 3vw, 1.5rem);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55em;
+  padding: 0.5em 1.2em;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--accent);
+  font-weight: 600;
+  font-size: 0.95rem;
+  transition: transform 0.4s var(--ease);
+}
+
+.video-cover:hover .video-play {
+  transform: scale(1.05);
+}
+
+.contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem clamp(2rem, 8vw, 5rem);
+}
+
+.contact address {
   font-style: normal;
 }
 
-.about-contact-details {
-  display: flex;
-  flex-direction: column;
-  gap: 1.1rem;
-  min-width: 170px;
-  margin-left: 14rem;
+.contact strong {
+  color: var(--ink);
+  font-weight: 600;
 }
 
-.about-contact-email span {
-  color: #222222;
-  font-size: 1.01rem;
-  font-weight: 500;
-}
-
-.about-contact-phone a,
-.about-contact-email a {
-  color: #205295;
-  text-decoration: none;
-  font-size: 1.08rem;
-  word-break: break-all;
-}
-
-@media (max-width: 700px) {
-  .about-contact-flex {
-    flex-direction: column;
-    gap: 1.2rem;
-  }
-
-  .about-contact-details {
-    min-width: 0;
-    margin-left: 0;
-  }
-}
-
-
-.about-contact-card h2 {
-  margin-top: 0;
-  margin-bottom: 1.2rem;
-  width: 950px;
-}
-
-.about-contact-card address {
-  font-style: normal;
-  color: #444;
-  font-size: 1.08rem;
-  line-height: 1.7;
-}
-
-.about-contact-card a {
-  color: #222222;
-  text-decoration: none;
-  font-size: 1.08rem;
-}
-
-.about-landing {
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding-bottom: 2.5rem;
-  position: relative;
-}
-
-
-.about-profile-img:hover,
-.about-profile-img:focus {
-  filter: grayscale(0);
-}
-
-.about-profile-text {
-  text-align: left;
-  max-width: 1000px;
-}
-
-.about-profile-text h1 {
-  font-size: 3.1rem;
-  margin-bottom: 0.8rem;
-  color: #222222;
-}
-
-.about-profile-text p {
-  color: #444;
-  font-size: 1.25rem;
-}
-
-.about-video-section {
-  width: 100%;
-  margin-bottom: 2.5rem;
-  display: flex;
-  justify-content: center;
-  position: relative;
-  z-index: 1;
-  margin-top: 2.5rem;
-}
-
-.about-video-flex {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 2.2rem;
-  background: none;
-  border-radius: 0;
-  border: none;
-  box-shadow: none;
-  padding: 2rem 2.2rem;
-  max-width: 1000px;
-  width: 100%;
-  margin-top: 0;
-  position: relative;
-}
-
-.about-video-text {
-  flex: 1 1 0;
-  max-width: 340px;
-  text-align: left;
-}
-
-.about-video-flex iframe {
-  flex-shrink: 0;
-}
-
-
-.about-video-text p {
-  color: #444;
-  font-size: 1.18rem;
-}
-
-.about-video-flex iframe {
-  border-radius: 14px;
-  box-shadow: none;
-  min-width: 560px;
-  min-height: 315px;
-  max-width: 100%;
-  aspect-ratio: 16/9;
-}
-
-.about-workshops {
-  max-width: 950px;
-  width: 100%;
-  background: none;
-  border-radius: 0;
-  border: none;
-  box-shadow: none;
-  background: #f8f8f8;
-  border-radius: 14px;
-  border: 1px solid #dfdfdf;
-  padding: 2.5rem 2rem 1.5rem 2rem;
-  position: relative;
-  z-index: 1;
-  box-shadow: 0 4px 24px rgba(32, 82, 149, 0.08);
-  display: flex;
-  flex-direction: column;
-  align-items: left;
-}
-
-.about-workshops h2 {
-  margin-top: 0;
-  color: #222222;
-  font-size: 2.5rem;
-  margin-bottom: 1.2rem;
-}
-
-.about-workshops ul {
-  list-style: none;
-  padding: 0;
+.contact dl {
   margin: 0;
 }
 
-.about-workshop-item {
-  margin-bottom: 1.5rem;
-  border-bottom: none;
-  padding-bottom: 1rem;
+.contact dt {
+  color: var(--muted);
+  font-size: 0.95rem;
 }
 
-.about-workshop-item:last-child {
-  border-bottom: none;
-  margin-bottom: 0;
-  padding-bottom: 0;
+.contact dd {
+  margin: 0 0 0.9rem;
+  overflow-wrap: anywhere;
 }
 
-.about-workshop-title {
-  font-weight: 600;
-  font-size: 1.1rem;
-  color: #222222;
+.map-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1rem;
+  margin-top: 1.5rem;
 }
 
-.about-workshop-desc {
-  color: #444;
-  margin: 0.3rem 0 0.5rem 0;
-}
-
-.about-workshop-meta {
-  font-size: 0.97rem;
-  color: #666;
+.map {
+  width: 100%;
+  height: 340px;
+  margin-top: 1.5rem;
+  border: 0;
+  border-radius: 12px;
+  background: var(--tint);
+  animation: rise 0.6s var(--ease) backwards;
 }

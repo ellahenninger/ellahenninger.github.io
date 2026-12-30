@@ -1,0 +1,72 @@
+/* From the top of the window to just below the page title, fading out */
+.haze-band {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: calc(var(--header) + var(--page-top) + 150px);
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+  mask-image: linear-gradient(#000 45%, transparent);
+  -webkit-mask-image: linear-gradient(#000 45%, transparent);
+  transition: opacity 0.9s ease;
+}
+
+.haze-band.shown {
+  opacity: 1;
+}
+
+.haze-band span {
+  position: absolute;
+  width: 75vw;
+  min-width: 480px;
+  height: 190%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--haze), transparent);
+  animation: drift 26s ease-in-out infinite alternate;
+}
+
+.haze-band span:nth-child(1) {
+  --haze: rgb(150 186 228 / 0.6);
+  top: -95%;
+  left: 38%;
+}
+
+.haze-band span:nth-child(2) {
+  --haze: rgb(214 196 166 / 0.55);
+  top: -40%;
+  left: 55%;
+  animation-duration: 34s;
+  animation-direction: alternate-reverse;
+}
+
+.haze-band span:nth-child(3) {
+  --haze: rgb(178 205 236 / 0.55);
+  top: -70%;
+  left: -30%;
+  animation-duration: 40s;
+}
+
+.haze-band span:nth-child(4) {
+  --haze: rgb(226 214 194 / 0.5);
+  top: -110%;
+  left: 5%;
+  animation-duration: 30s;
+  animation-direction: alternate-reverse;
+}
+
+@keyframes drift {
+  from {
+    transform: translate(-9%, -4%) scale(0.94);
+  }
+
+  to {
+    transform: translate(11%, 7%) scale(1.1);
+  }
+}
+
+@media print {
+  .haze-band {
+    display: none;
+  }
+}

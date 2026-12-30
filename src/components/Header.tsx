@@ -1,4 +1,4 @@
-
+import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import './Header.css';
 
@@ -10,89 +10,86 @@ const navItems = [
   { name: 'CV', path: '/cv' },
 ];
 
-import { useRef, useEffect, useState } from 'react';
+interface Place {
+  left: number;
+  width: number;
+}
 
+function placeOf(item: HTMLElement): Place {
+  return { left: item.offsetLeft, width: item.offsetWidth };
+}
+
+function toStyle({ left, width }: Place) {
+  return { transform: `translateX(${left}px)`, width };
+}
 
 export default function Header() {
-  const location = useLocation();
-  const navRef = useRef<HTMLUListElement>(null);
-  const [scopeStyle, setScopeStyle] = useState({ left: 0, width: 0 });
-  const [menuOpen, setMenuOpen] = useState(false);
+  const { pathname } = useLocation();
+  const listRef = useRef<HTMLUListElement>(null);
+  const [marker, setMarker] = useState<Place & { glides: boolean } | null>(null);
+  // Where the cursor is. The place is kept on leaving, so the highlight fades out where it was.
+  const [hover, setHover] = useState<Place & { shown: boolean }>({ left: 0, width: 0, shown: false });
 
+  // The menu belongs to the page it was opened on, so navigating closes it
+  const [menuPath, setMenuPath] = useState<string | null>(null);
+  const menuOpen = menuPath === pathname;
 
-  // Helper to update nav-scope position
-  const updateScope = () => {
-    if (!navRef.current) return;
-    const active = navRef.current.querySelector('li.active');
-    if (active) {
-      const rect = (active as HTMLElement).getBoundingClientRect();
-      const navRect = navRef.current.getBoundingClientRect();
-      setScopeStyle({
-        left: rect.left - navRect.left,
-        width: rect.width,
-      });
-    }
-  };
-
+  // Keep the outline around the active link, also when fonts load or the window resizes
   useEffect(() => {
-    updateScope();
-    // Also update on window resize
-    window.addEventListener('resize', updateScope);
-    return () => {
-      window.removeEventListener('resize', updateScope);
-    };
-  }, [location.pathname]);
-
-  // Close menu on route change (mobile)
-  useEffect(() => {
-    setMenuOpen(false);
-  }, [location.pathname]);
+    const list = listRef.current;
+    if (!list) return;
+    // The first call follows a page change and glides; later ones are fonts or resizing and snap
+    let glides = true;
+    const observer = new ResizeObserver(() => {
+      const active = list.querySelector<HTMLElement>('li.active');
+      setMarker(active ? { ...placeOf(active), glides } : null);
+      glides = false;
+    });
+    observer.observe(list);
+    return () => observer.disconnect();
+  }, [pathname]);
 
   return (
     <header className="header">
-      <div className="header-content header-vertical">
-        <div className="header-mobile-row">
-          <button
-            className="mobile-menu-btn"
-            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-            aria-expanded={menuOpen}
-            aria-controls="main-nav-list"
-            onClick={() => setMenuOpen((open) => !open)}
-          >
-            <span className="mobile-menu-icon">{menuOpen ? '✕' : '☰'}</span>
-          </button>
-          <Link to="/" className="site-title">Ella Henninger</Link>
-        </div>
-        <nav>
-          <ul
-            className={`nav-list${menuOpen ? ' open' : ''}`}
-            id="main-nav-list"
-            ref={navRef}
-            style={{ position: 'relative' }}
-          >
-            <div
-              className="nav-scope"
-              style={{
-                left: scopeStyle.left,
-                width: scopeStyle.width,
-                transition: 'left 0.32s cubic-bezier(.7,0,.3,1), width 0.32s cubic-bezier(.7,0,.3,1)',
-              }}
-            />
-            {navItems.map((item) => {
-              let isActive = location.pathname === item.path;
-              // Special handling for Research tab: active for /research and any /research/*
-              if (item.path === '/research' && location.pathname.startsWith('/research')) {
-                isActive = true;
-              }
-              return (
-                <li key={item.path} className={isActive ? 'active' : ''}>
-                  <Link to={item.path}>{item.name}</Link>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
+      <div className="header-title">
+        <button
+          type="button"
+          className="menu-button"
+          aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+          aria-expanded={menuOpen}
+          aria-controls="main-nav-list"
+          onClick={() => setMenuPath(menuOpen ? null : pathname)}
+        >
+          {menuOpen ? '✕' : '☰'}
+        </button>
+        <Link to="/" className="site-title">Ella Henninger</Link>
       </div>
+      <nav aria-label="Main">
+        <ul
+          className={`nav-list${menuOpen ? ' open' : ''}`}
+          id="main-nav-list"
+          ref={listRef}
+          onPointerLeave={() => setHover(place => ({ ...place, shown: false }))}
+        >
+          <li aria-hidden="true" className={`nav-hover${hover.shown ? ' shown' : ''}`} style={toStyle(hover)} />
+          {marker && <li aria-hidden="true" className={`nav-marker${marker.glides ? ' glides' : ''}`} style={toStyle(marker)} />}
+          {navItems.map(item => {
+            const isActive =
+              item.path === '/' ? pathname === '/' : pathname.startsWith(item.path);
+            return (
+              <li
+                key={item.path}
+                className={isActive ? 'active' : ''}
+                onPointerEnter={event => setHover({ ...placeOf(event.currentTarget), shown: true })}
+              >
+                <Link to={item.path} aria-current={isActive ? 'page' : undefined}>
+                  {item.name}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
     </header>
   );
 }

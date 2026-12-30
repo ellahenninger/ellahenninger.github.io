@@ -1,25 +1,12 @@
-/* Minimal clean layout for academic site */
-
 .site-container {
-  min-height: 100vh;
+  position: relative;
+  /* Keeps the haze band above the page background */
+  isolation: isolate;
   display: flex;
   flex-direction: column;
-  background: #fafbfc;
-  font-family: 'Source Sans Pro', 'Inter', 'Helvetica Neue', Arial, sans-serif;
-}
-@import url('https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@400;600&display=swap');
-
-h1, h2, h3 {
-  font-weight: 600;
-  color: #222;
+  min-height: 100vh;
 }
 
-section {
-  /* background: #fff;
-  border-radius: 8px;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.03);
-  padding: 2rem 2vw;
-  margin-bottom: 2rem;
-  width: 100%;
-  box-sizing: border-box; */
+.main-content {
+  flex: 1;
 }

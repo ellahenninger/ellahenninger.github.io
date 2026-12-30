@@ -1,0 +1,187 @@
+.timeline {
+  --bar: 26px;
+  --dot: 14px;
+  padding: 2rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.timeline-chart {
+  position: relative;
+  padding-top: 2rem;
+}
+
+/* Years: faint lines behind all lanes */
+.timeline-years {
+  position: absolute;
+  inset: 0 0 0 calc(var(--label) + clamp(1.5rem, 4vw, 3.5rem));
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.timeline-years span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  padding-left: 0.4rem;
+  border-left: 1px solid var(--line);
+}
+
+.timeline-lane {
+  display: grid;
+  grid-template-columns: var(--label) minmax(0, 1fr);
+  column-gap: clamp(1.5rem, 4vw, 3.5rem);
+  align-items: start;
+  padding: 0.55rem 0;
+}
+
+.timeline-lane h2 {
+  font-size: 0.95rem;
+  line-height: var(--bar);
+}
+
+.timeline-track {
+  position: relative;
+  height: calc(var(--rows) * (var(--bar) + 4px) - 4px);
+}
+
+.timeline-track button {
+  position: absolute;
+  top: calc(var(--row) * (var(--bar) + 4px));
+  height: var(--bar);
+  overflow: hidden;
+  /* A sliver of background keeps neighbours apart */
+  border-right: 2px solid var(--bg);
+  border-radius: 5px;
+  background: #426fab;
+  background-clip: padding-box;
+  color: #fff;
+  font-size: 0.85rem;
+  text-align: left;
+  container-type: inline-size;
+  transform-origin: left;
+  animation: grow 0.9s var(--ease) var(--delay) backwards;
+  transition: background-color 0.25s;
+}
+
+.timeline-track button.selected {
+  background-color: #12335f;
+}
+
+.timeline-track button span {
+  display: none;
+  padding: 0 0.6rem;
+  line-height: var(--bar);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Name a bar only when the name fits */
+@container (min-width: 72px) {
+  .timeline-track button span {
+    display: block;
+  }
+}
+
+/* Still going on: the right end fades out */
+.timeline-track .ongoing {
+  border-right: 0;
+  border-radius: 5px 0 0 5px;
+  mask-image: linear-gradient(90deg, #000 72%, rgb(0 0 0 / 0.25));
+}
+
+.timeline-track.dots {
+  height: calc(var(--rows) * (var(--dot) + 5px) + 4px);
+}
+
+.timeline-track.dots button {
+  top: auto;
+  bottom: calc(var(--row) * (var(--dot) + 5px));
+  width: var(--dot);
+  height: var(--dot);
+  margin-left: calc(var(--dot) / -2);
+  overflow: visible;
+  border: 0;
+  border-radius: 50%;
+  container-type: normal;
+  transform-origin: center;
+  animation: pop 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) calc(var(--delay) + 250ms) backwards;
+  transition: background-color 0.25s, scale 0.35s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+
+/* A larger area to hit than the dot itself */
+.timeline-track.dots button::after {
+  content: '';
+  position: absolute;
+  inset: -3px -6px;
+}
+
+.timeline-track.dots button.selected {
+  scale: 1.3;
+}
+
+.timeline-detail {
+  display: grid;
+  align-content: start;
+  min-height: 5.2rem;
+  margin: 1.2rem 0 0 calc(var(--label) + clamp(1.5rem, 4vw, 3.5rem));
+  padding-left: 1rem;
+  border-left: 3px solid var(--accent);
+}
+
+.timeline-detail > div {
+  animation: rise 0.25s var(--ease) backwards;
+}
+
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0);
+  }
+}
+
+@media (max-width: 860px) {
+  .timeline-years {
+    left: 0;
+  }
+
+  .timeline-lane {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0.3rem 0;
+  }
+
+  .timeline-lane h2 {
+    position: relative;
+    justify-self: start;
+    padding-right: 0.5rem;
+    background: var(--bg);
+    font-size: 0.85rem;
+  }
+
+  .timeline-detail {
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 560px) {
+  .timeline-years span:nth-child(even) {
+    font-size: 0;
+  }
+
+  .timeline-detail {
+    min-height: 8rem;
+  }
+}
+
+@media print {
+  .timeline {
+    display: none;
+  }
+}

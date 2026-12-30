@@ -1,128 +1,133 @@
-
-import { useState } from 'react';
-import { useEffect } from 'react';
-
+import { useId, useState } from 'react';
 import { Link } from 'react-router-dom';
+import Arrow from '../components/Arrow';
+import Authors from '../components/Authors';
+import PageHead from '../components/PageHead';
+import Reveal from '../components/Reveal';
 import { projects } from './projectsData';
-import type { ProjectTag, Project } from './projectsData';
+import type { Project, ProjectTag } from './projectsData';
 import './Research.css';
 
-export default function Research() {
-  const [selectedTag, setSelectedTag] = useState<ProjectTag | 'All'>('All');
+type Filter = ProjectTag | 'All';
 
-  // Custom tab order: Publication, Work in progress, Policy brief
-  const tags: (ProjectTag | 'All')[] = ['All', 'Publication', 'Work in progress', 'Policy brief'];
+const groups: { tag: ProjectTag; heading: string }[] = [
+  { tag: 'Publication', heading: 'Publications' },
+  { tag: 'Work in progress', heading: 'Work in progress' },
+  { tag: 'Policy brief', heading: 'Policy briefs' },
+];
 
-  // Sort projects by: Publication (date desc), Work in progress (date desc), Policy brief (date desc)
-  function sortProjects(projects: Project[]): Project[] {
-    const tagOrder: Record<ProjectTag, number> = {
-      'Publication': 0,
-      'Work in progress': 1,
-      'Policy brief': 2,
-    };
-    return [...projects].sort((a, b) => {
-      // Sort by tag order first (lowest index first)
-      const aTag = a.tags[0];
-      const bTag = b.tags[0];
-      if (tagOrder[aTag] !== tagOrder[bTag]) {
-        return tagOrder[aTag] - tagOrder[bTag];
-      }
-      // Then by date descending (most recent first)
-      const aDate = a.date ? new Date(a.date).getTime() : 0;
-      const bDate = b.date ? new Date(b.date).getTime() : 0;
-      return bDate - aDate;
-    });
-  }
+// Each group, newest first
+const projectsByTag = groups.map(group => ({
+  ...group,
+  projects: projects
+    .filter(project => project.tags.includes(group.tag))
+    .sort((a, b) => (b.date ?? '').localeCompare(a.date ?? '')),
+}));
 
+const filters: { tag: Filter; label: string; count: number }[] = [
+  { tag: 'All', label: 'All', count: projects.length },
+  ...projectsByTag.map(({ tag, heading, projects }) => ({ tag, label: heading, count: projects.length })),
+];
 
-  // For fade-in animation: trigger on tab change
-  const [fadeKey, setFadeKey] = useState(0);
-  useEffect(() => {
-    setFadeKey(prev => prev + 1);
-  }, [selectedTag]);
-
-  const filteredProjects = sortProjects(
-    selectedTag === 'All'
-      ? projects
-      : projects.filter((project: Project) => project.tags.includes(selectedTag))
+function ProjectEntry({ project }: { project: Project }) {
+  const [isOpen, setIsOpen] = useState(false);
+  const abstractId = useId();
+  const isExternal = project.link.startsWith('http');
+  const isPublished = !project.tags.includes('Work in progress');
+  const source = [project.journal, isPublished && project.date?.slice(0, 4)].filter(Boolean).join(', ');
+  // The last word and the arrow stay together on one line
+  const lastSpace = project.title.lastIndexOf(' ') + 1;
+  const title = (
+    <>
+      {project.title.slice(0, lastSpace)}
+      <span className="project-title-end">{project.title.slice(lastSpace)} <Arrow external={isExternal} /></span>
+    </>
   );
 
   return (
-    <section
-      className="research"
-      style={{
-        width: '100vw',
-        maxWidth: '100vw',
-        margin: 0,
-        paddingLeft: '5vw',
-        paddingRight: '5vw',
-        boxSizing: 'border-box',
-        paddingTop: 0,
-        paddingBottom: 0,
-      }}
-    >
-      <div className="tab-bar">
-        {tags.map(tag => (
+    <article className="project">
+      <div className={`project-thumb${project.isPhoto ? ' photo' : ''}`}>
+        <img src={project.thumbnail} alt="" loading="lazy" />
+      </div>
+      <div className="project-text">
+        {/* The title link stretches over the whole entry, see the CSS */}
+        <h3>
+          {isExternal
+            ? <a href={project.link} target="_blank" rel="noopener noreferrer">{title}</a>
+            : <Link to={project.link}>{title}</Link>}
+        </h3>
+        {/* For the city briefs the description only repeats the title */}
+        {!project.isPhoto && <p className="project-description">{project.description}</p>}
+        <p className="project-authors"><Authors names={project.authors} /></p>
+        <div className="project-meta">
+          {source && <span>{source}</span>}
+          <button
+            type="button"
+            className="abstract-toggle"
+            aria-expanded={isOpen}
+            aria-controls={abstractId}
+            aria-label={`Abstract: ${project.title}`}
+            onClick={() => setIsOpen(open => !open)}
+          >
+            Abstract
+            <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="m4 6 4 4 4-4" />
+            </svg>
+          </button>
+        </div>
+        <div id={abstractId} className={`abstract${isOpen ? ' open' : ''}`} inert={!isOpen}>
+          <div><p>{project.abstract}</p></div>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+export default function Research() {
+  const [filter, setFilter] = useState<Filter>('All');
+  // Entries wait for scrolling on the first visit only; a new filter shows its results at once
+  const [hasFiltered, setHasFiltered] = useState(false);
+
+  function selectFilter(tag: Filter) {
+    setFilter(tag);
+    setHasFiltered(true);
+  }
+
+  return (
+    <div className="page research">
+      <PageHead title="Research" />
+
+      <div className="filters" role="group" aria-label="Filter by type">
+        {filters.map(({ tag, label, count }) => (
           <button
             key={tag}
-            onClick={() => setSelectedTag(tag)}
-            className={`tab-btn${selectedTag === tag ? ' active' : ''}`}
             type="button"
+            className={filter === tag ? 'active' : ''}
+            aria-pressed={filter === tag}
+            onClick={() => selectFilter(tag)}
           >
-            {tag}
+            {label} <span className="count">{count}</span>
           </button>
         ))}
       </div>
-      <div className="articles-grid">
-        {filteredProjects.map((project, idx) => {
-          const isExternal = project.link.startsWith('http');
-          const cardContent = (
-            <>
-              <img src={project.thumbnail} alt={project.title} className="article-thumb" />
-              <div className="article-info">
-                <h2>{project.title}</h2>
-                {project.authors && (
-                  <div style={{ fontSize: '0.93rem', color: '#333', margin: '0.2rem 0 0.5rem 0' }}>
-                    <strong>Authors:</strong> {project.authors}
-                  </div>
-                )}
-                {project.journal && (
-                  <div style={{ fontSize: '0.8rem', color: '#333', marginBottom: '0.3rem' }}>
-                    <strong>Journal:</strong> {project.journal}
-                  </div>
-                )}
-                <p style={{color: '#444', fontSize: '0.98rem', margin: '0 0 0.5rem 0'}}>{project.description}</p>
-                <div className="tags">
-                  {project.tags.map(tag => (
-                    <span className="tag" key={tag}>{tag}</span>
-                  ))}
-                </div>
-              </div>
-            </>
-          );
-          return isExternal ? (
-            <a
-              className="article-card fadein"
-              href={project.link}
-              key={project.id + '-' + fadeKey}
-              style={{ animationDelay: `${0.08 * idx + 0.08}s` }}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {cardContent}
-            </a>
-          ) : (
-            <Link
-              className="article-card fadein"
-              to={project.link}
-              key={project.id + '-' + fadeKey}
-              style={{ animationDelay: `${0.08 * idx + 0.08}s` }}
-            >
-              {cardContent}
-            </Link>
-          );
-        })}
-      </div>
-    </section>
+
+      {projectsByTag
+        .filter(({ tag }) => filter === 'All' || filter === tag)
+        .map(({ tag, heading, projects }) => (
+          // The filter in the key restarts the entrance animation when it changes
+          <section key={`${filter}-${tag}`} className={`split${hasFiltered ? ' filtered' : ''}`}>
+            <h2>{heading}</h2>
+            <ul>
+              {projects.map(project => (
+                <li key={project.id} className={project.isPhoto ? 'tile' : ''}>
+                  <Reveal skip={hasFiltered}>
+                    <ProjectEntry project={project} />
+                  </Reveal>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+    </div>
   );
 }
