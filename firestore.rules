@@ -1,0 +1,61 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Editors are listed as documents named after their Google email address (in lower case).
+    // They are added in the Firebase console, so that no address appears in this public repository.
+    function isEditor() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.firebase.sign_in_provider == 'google.com'
+        && exists(/databases/$(database)/documents/editors/$(request.auth.token.email.lower()));
+    }
+
+    function isSection(name) {
+      return name in ['home', 'about', 'research', 'teaching', 'cv', 'contact'];
+    }
+
+    function hasContent() {
+      return request.resource.data.json is string && request.resource.data.json.size() < 500000;
+    }
+
+    match /editors/{email} {
+      allow get: if request.auth != null && request.auth.token.email.lower() == email;
+    }
+
+    match /drafts/{section} {
+      allow read: if isEditor();
+      allow create, update: if isEditor() && isSection(section) && hasContent()
+        && request.resource.data.keys().hasOnly(['json', 'rev', 'session', 'savedAt'])
+        && request.resource.data.rev is int;
+    }
+
+    // What the public site is built from. It contains only what visitors can see anyway.
+    match /published/{section} {
+      allow read: if true;
+      allow create, update: if isEditor() && (
+        (isSection(section) && hasContent() && request.resource.data.keys().hasOnly(['json']))
+        || (section == 'meta' && request.resource.data.version is int && request.resource.data.keys().hasOnly(['version']))
+      );
+    }
+
+    // Uploaded images and PDFs. Names are random; only editors can list them. Files never change.
+    match /uploads/{file} {
+      allow get: if true;
+      allow list: if isEditor();
+      allow create: if isEditor()
+        && request.resource.data.keys().hasOnly(['type', 'data'])
+        && request.resource.data.type in ['image/jpeg', 'application/pdf']
+        && request.resource.data.data is bytes;
+    }
+
+    // The GitHub key that starts a new build of the site
+    match /private/github {
+      allow read, delete: if isEditor();
+      allow create, update: if isEditor()
+        && request.resource.data.keys().hasOnly(['token'])
+        && request.resource.data.token is string
+        && request.resource.data.token.size() < 500;
+    }
+  }
+}

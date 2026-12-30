@@ -4,36 +4,24 @@ import Arrow from '../components/Arrow';
 import Authors from '../components/Authors';
 import PageHead from '../components/PageHead';
 import Reveal from '../components/Reveal';
-import { projects } from './projectsData';
-import type { Project, ProjectTag } from './projectsData';
+import RichText from '../components/RichText';
+import { useContent } from '../content/context';
+import type { Project, ProjectType } from '../content/types';
 import './Research.css';
 
-type Filter = ProjectTag | 'All';
+type Filter = ProjectType | 'All';
 
-const groups: { tag: ProjectTag; heading: string }[] = [
-  { tag: 'Publication', heading: 'Publications' },
-  { tag: 'Work in progress', heading: 'Work in progress' },
-  { tag: 'Policy brief', heading: 'Policy briefs' },
-];
-
-// Each group, newest first
-const projectsByTag = groups.map(group => ({
-  ...group,
-  projects: projects
-    .filter(project => project.tags.includes(group.tag))
-    .sort((a, b) => (b.date ?? '').localeCompare(a.date ?? '')),
-}));
-
-const filters: { tag: Filter; label: string; count: number }[] = [
-  { tag: 'All', label: 'All', count: projects.length },
-  ...projectsByTag.map(({ tag, heading, projects }) => ({ tag, label: heading, count: projects.length })),
+const groups: { type: ProjectType; heading: string }[] = [
+  { type: 'Publication', heading: 'Publications' },
+  { type: 'Work in progress', heading: 'Work in progress' },
+  { type: 'Policy brief', heading: 'Policy briefs' },
 ];
 
 function ProjectEntry({ project }: { project: Project }) {
   const [isOpen, setIsOpen] = useState(false);
   const abstractId = useId();
   const isExternal = project.link.startsWith('http');
-  const isPublished = !project.tags.includes('Work in progress');
+  const isPublished = project.type !== 'Work in progress';
   const source = [project.journal, isPublished && project.date?.slice(0, 4)].filter(Boolean).join(', ');
   // The last word and the arrow stay together on one line
   const lastSpace = project.title.lastIndexOf(' ') + 1;
@@ -47,7 +35,7 @@ function ProjectEntry({ project }: { project: Project }) {
   return (
     <article className="project">
       <div className={`project-thumb${project.isPhoto ? ' photo' : ''}`}>
-        <img src={project.thumbnail} alt="" loading="lazy" />
+        {project.thumbnail && <img src={project.thumbnail} alt="" loading="lazy" />}
       </div>
       <div className="project-text">
         {/* The title link stretches over the whole entry, see the CSS */}
@@ -57,26 +45,28 @@ function ProjectEntry({ project }: { project: Project }) {
             : <Link to={project.link}>{title}</Link>}
         </h3>
         {/* For the city briefs the description only repeats the title */}
-        {!project.isPhoto && <p className="project-description">{project.description}</p>}
+        {!project.isPhoto && project.description && <p className="project-description">{project.description}</p>}
         <p className="project-authors"><Authors names={project.authors} /></p>
         <div className="project-meta">
           {source && <span>{source}</span>}
-          <button
-            type="button"
-            className="abstract-toggle"
-            aria-expanded={isOpen}
-            aria-controls={abstractId}
-            aria-label={`Abstract: ${project.title}`}
-            onClick={() => setIsOpen(open => !open)}
-          >
-            Abstract
-            <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="m4 6 4 4 4-4" />
-            </svg>
-          </button>
+          {project.abstract && (
+            <button
+              type="button"
+              className="abstract-toggle"
+              aria-expanded={isOpen}
+              aria-controls={abstractId}
+              aria-label={`Abstract: ${project.title}`}
+              onClick={() => setIsOpen(open => !open)}
+            >
+              Abstract
+              <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="m4 6 4 4 4-4" />
+              </svg>
+            </button>
+          )}
         </div>
         <div id={abstractId} className={`abstract${isOpen ? ' open' : ''}`} inert={!isOpen}>
-          <div><p>{project.abstract}</p></div>
+          <div><p><RichText text={project.abstract} linkClass="text-link" /></p></div>
         </div>
       </div>
     </article>
@@ -84,12 +74,25 @@ function ProjectEntry({ project }: { project: Project }) {
 }
 
 export default function Research() {
+  const { projects } = useContent().research;
   const [filter, setFilter] = useState<Filter>('All');
   // Entries wait for scrolling on the first visit only; a new filter shows its results at once
   const [hasFiltered, setHasFiltered] = useState(false);
 
-  function selectFilter(tag: Filter) {
-    setFilter(tag);
+  // Each group, newest first
+  const projectsByType = groups.map(group => ({
+    ...group,
+    projects: projects
+      .filter(project => project.type === group.type)
+      .sort((a, b) => (b.date ?? '').localeCompare(a.date ?? '')),
+  }));
+  const filters: { type: Filter; label: string; count: number }[] = [
+    { type: 'All', label: 'All', count: projects.length },
+    ...projectsByType.map(({ type, heading, projects }) => ({ type, label: heading, count: projects.length })),
+  ];
+
+  function selectFilter(type: Filter) {
+    setFilter(type);
     setHasFiltered(true);
   }
 
@@ -98,24 +101,24 @@ export default function Research() {
       <PageHead title="Research" />
 
       <div className="filters" role="group" aria-label="Filter by type">
-        {filters.map(({ tag, label, count }) => (
+        {filters.map(({ type, label, count }) => (
           <button
-            key={tag}
+            key={type}
             type="button"
-            className={filter === tag ? 'active' : ''}
-            aria-pressed={filter === tag}
-            onClick={() => selectFilter(tag)}
+            className={filter === type ? 'active' : ''}
+            aria-pressed={filter === type}
+            onClick={() => selectFilter(type)}
           >
             {label} <span className="count">{count}</span>
           </button>
         ))}
       </div>
 
-      {projectsByTag
-        .filter(({ tag }) => filter === 'All' || filter === tag)
-        .map(({ tag, heading, projects }) => (
+      {projectsByType
+        .filter(({ type, projects }) => projects.length > 0 && (filter === 'All' || filter === type))
+        .map(({ type, heading, projects }) => (
           // The filter in the key restarts the entrance animation when it changes
-          <section key={`${filter}-${tag}`} className={`split${hasFiltered ? ' filtered' : ''}`}>
+          <section key={`${filter}-${type}`} className={`split${hasFiltered ? ' filtered' : ''}`}>
             <h2>{heading}</h2>
             <ul>
               {projects.map(project => (

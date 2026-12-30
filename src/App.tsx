@@ -1,4 +1,4 @@
-import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
+import { Routes, Route, useLocation } from 'react-router-dom';
 
 import Home from './pages/Home';
 import About from './pages/About';
@@ -32,9 +32,10 @@ function Pages() {
   );
 }
 
+/** The whole site. The router around it differs between the site and the CMS preview. */
 function App() {
   return (
-    <Router>
+    <>
       <ScrollToTop />
       <div className="site-container">
         <HazeBand />
@@ -44,7 +45,7 @@ function App() {
         </main>
         <Footer />
       </div>
-    </Router>
+    </>
   );
 }
 

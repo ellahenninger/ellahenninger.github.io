@@ -1,12 +1,14 @@
 import { Link, useParams } from 'react-router-dom';
 import Arrow from '../../components/Arrow';
 import Authors from '../../components/Authors';
-import { projects } from '../projectsData';
+import RichText from '../../components/RichText';
+import { useContent } from '../../content/context';
 import NotFound from '../NotFound';
 import './ArticlePage.css';
 
 export default function ArticlePage() {
   const { slug } = useParams<{ slug: string }>();
+  const { projects } = useContent().research;
   const project = projects.find(p => p.link === `/research/${slug}`);
 
   if (!project) return <NotFound />;
@@ -21,11 +23,11 @@ export default function ArticlePage() {
       </section>
       <section className="split">
         <h2>{project.journal ? 'Journal' : 'Status'}</h2>
-        <p>{project.journal ?? project.tags.join(', ')}</p>
+        <p>{project.journal ?? project.type}</p>
       </section>
       <section className="split">
         <h2>Abstract</h2>
-        <p className="article-abstract">{project.abstract}</p>
+        <p className="article-abstract"><RichText text={project.abstract} linkClass="text-link" /></p>
       </section>
     </article>
   );

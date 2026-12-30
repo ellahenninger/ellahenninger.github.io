@@ -58,6 +58,7 @@
 }
 
 .contact address {
+  white-space: pre-line;
   font-style: normal;
 }
 

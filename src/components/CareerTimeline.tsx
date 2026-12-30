@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
-import { cvSections } from '../pages/CVData';
-import { projects } from '../pages/projectsData';
+import { useContent } from '../content/context';
+import { readPeriod } from '../content/periods';
+import type { CvSection, Project } from '../content/types';
 import Arrow from './Arrow';
 import './CareerTimeline.css';
 
@@ -19,15 +20,8 @@ interface Mark {
   link?: string;
 }
 
-const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 const today = new Date();
 const now = today.getFullYear() + today.getMonth() / 12 + 1 / 24;
-
-/** "Sept. 2021" becomes the middle of that month, in years */
-function toYears(text: string) {
-  const match = text.match(/([A-Za-z]{3})[a-z]*\.?\s+(\d{4})/);
-  return match ? Number(match[2]) + (MONTHS.indexOf(match[1].toLowerCase()) + 0.5) / 12 : NaN;
-}
 
 /** Puts each mark in the first row where it does not touch the one before it */
 function arrange(marks: Omit<Mark, 'row'>[], gap: number): Mark[] {
@@ -43,51 +37,63 @@ function arrange(marks: Omit<Mark, 'row'>[], gap: number): Mark[] {
 }
 
 /** Reads the periods straight from the CV entries, so the chart follows the text */
-function periods(sectionTitle: string) {
-  const items = cvSections.find(section => section.title === sectionTitle)?.items ?? [];
+function periods({ title: sectionTitle, items }: CvSection) {
   return arrange(
     items.flatMap(({ years = '', title = '', short }, index) => {
-      const [from, to] = years.split('–');
-      const start = toYears(from);
-      const ongoing = years.startsWith('since');
-      const end = ongoing ? now : toYears(to ?? '');
-      if (Number.isNaN(start) || Number.isNaN(end)) return [];
-      return [{ id: `${sectionTitle}-${index}`, start, end, ongoing, label: short ?? title, when: years, title }];
+      const period = readPeriod(years);
+      if (!period) return [];
+      const { start, end, ongoing } = period;
+      return [{ id: `${sectionTitle}-${index}`, start, end: end ?? now, ongoing, label: short || title, when: years, title }];
     }),
     -0.01,
   );
 }
 
-const papers = arrange(
-  projects
-    .filter(project => project.tags.includes('Publication') && project.date)
-    .map(({ id, date = '', title, journal = '', link }) => {
-      const time = Number(date.slice(0, 4)) + (Number(date.slice(5, 7)) - 1) / 12 + Number(date.slice(8, 10)) / 365;
-      return { id: `paper-${id}`, start: time, end: time, ongoing: false, label: title, when: `${journal}, ${date.slice(0, 4)}`, title, link };
-    }),
-  0.45,
-);
+function papers(projects: Project[]) {
+  return arrange(
+    projects
+      .filter(project => project.type === 'Publication' && project.date)
+      .map(({ id, date = '', title, journal, link }) => {
+        const time = Number(date.slice(0, 4)) + (Number(date.slice(5, 7)) - 1) / 12 + Number(date.slice(8, 10)) / 365;
+        const when = [journal, date.slice(0, 4)].filter(Boolean).join(', ');
+        return { id: `paper-${id}`, start: time, end: time, ongoing: false, label: title, when, title, link };
+      }),
+    0.45,
+  );
+}
 
-const lanes = [
-  { name: 'Studies', marks: periods('Education') },
-  { name: 'Work', marks: periods('Working Experience') },
-  { name: 'Scholarships', marks: periods('Scholarships') },
-  { name: 'Papers', marks: papers, dots: true },
-];
+function buildTimeline(sections: CvSection[], projects: Project[]) {
+  const lanes = [
+    ...sections
+      .filter(section => section.layout === 'periods')
+      .map(section => ({ name: section.lane || section.title, marks: periods(section), dots: false })),
+    { name: 'Papers', marks: papers(projects), dots: true },
+  ].filter(lane => lane.marks.length > 0);
 
-const allMarks = lanes.flatMap(lane => lane.marks);
-const first = Math.min(...allMarks.map(mark => mark.start)) - 0.15;
-const last = Math.max(now, ...allMarks.map(mark => mark.end)) + 0.1;
-const percent = (year: number) => ((year - first) / (last - first)) * 100;
-// A year that has only just begun has no room for its label
-const years = Array.from({ length: Math.floor(last) - Math.ceil(first) + 1 }, (_, i) => Math.ceil(first) + i)
-  .filter(year => percent(year) < 94);
+  const marks = lanes.flatMap(lane => lane.marks);
+  const first = Math.min(...marks.map(mark => mark.start)) - 0.15;
+  const last = Math.max(now, ...marks.map(mark => mark.end)) + 0.1;
+  const percent = (year: number) => ((year - first) / (last - first)) * 100;
+  // A year that has only just begun has no room for its label
+  const years = marks.length === 0 ? [] : Array.from({ length: Math.floor(last) - Math.ceil(first) + 1 }, (_, i) => Math.ceil(first) + i)
+    .filter(year => percent(year) < 94);
+
+  return { lanes, marks, percent, years };
+}
 
 export default function CareerTimeline() {
-  const [selected, setSelected] = useState(allMarks.find(mark => mark.ongoing) ?? allMarks[0]);
+  const { cv, research } = useContent();
+  const { lanes, marks: allMarks, percent, years } = useMemo(
+    () => buildTimeline(cv.sections, research.projects),
+    [cv.sections, research.projects],
+  );
+  const [selectedId, setSelectedId] = useState<string>();
+  const selected = allMarks.find(mark => mark.id === selectedId) ?? allMarks.find(mark => mark.ongoing) ?? allMarks[0];
+
+  if (!selected) return null;
 
   return (
-    <section className="timeline" aria-label="Timeline of studies, work, scholarships and papers">
+    <section className="timeline" aria-label="Career timeline">
       <div className="timeline-chart">
         <div className="timeline-years" aria-hidden="true">
           {years.map(year => (
@@ -114,9 +120,9 @@ export default function CareerTimeline() {
                   } as CSSProperties}
                   aria-label={`${mark.title}, ${mark.when}`}
                   aria-pressed={selected.id === mark.id}
-                  onPointerEnter={event => event.pointerType === 'mouse' && setSelected(mark)}
-                  onFocus={() => setSelected(mark)}
-                  onClick={() => setSelected(mark)}
+                  onPointerEnter={event => event.pointerType === 'mouse' && setSelectedId(mark.id)}
+                  onFocus={() => setSelectedId(mark.id)}
+                  onClick={() => setSelectedId(mark.id)}
                 >
                   {!dots && <span>{mark.label}</span>}
                 </button>
