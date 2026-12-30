@@ -30,10 +30,6 @@ export default function Header() {
   // Where the cursor is. The place is kept on leaving, so the highlight fades out where it was.
   const [hover, setHover] = useState<Place & { shown: boolean }>({ left: 0, width: 0, shown: false });
 
-  // The menu belongs to the page it was opened on, so navigating closes it
-  const [menuPath, setMenuPath] = useState<string | null>(null);
-  const menuOpen = menuPath === pathname;
-
   // Keep the outline around the active link, also when fonts load or the window resizes
   useEffect(() => {
     const list = listRef.current;
@@ -45,28 +41,18 @@ export default function Header() {
       setMarker(active ? { ...placeOf(active), glides } : null);
       glides = false;
     });
+    // On phones the bar itself keeps its size, so the links are watched too
     observer.observe(list);
+    list.querySelectorAll('li:not([aria-hidden])').forEach(item => observer.observe(item));
     return () => observer.disconnect();
   }, [pathname]);
 
   return (
     <header className="header">
-      <div className="header-title">
-        <button
-          type="button"
-          className="menu-button"
-          aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-          aria-expanded={menuOpen}
-          aria-controls="main-nav-list"
-          onClick={() => setMenuPath(menuOpen ? null : pathname)}
-        >
-          {menuOpen ? '✕' : '☰'}
-        </button>
-        <Link to="/" className="site-title">Ella Henninger</Link>
-      </div>
+      <Link to="/" className="site-title">Ella Henninger</Link>
       <nav aria-label="Main">
         <ul
-          className={`nav-list${menuOpen ? ' open' : ''}`}
+          className="nav-list"
           id="main-nav-list"
           ref={listRef}
           onPointerLeave={() => setHover(place => ({ ...place, shown: false }))}

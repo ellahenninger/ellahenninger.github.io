@@ -43,3 +43,10 @@
   width: 22px;
   height: 22px;
 }
+
+/* Leaves room for the menu at the bottom of the screen */
+@media (max-width: 700px) {
+  .footer {
+    padding-bottom: calc(var(--tab-bar) + var(--tab-bar-gap));
+  }
+}

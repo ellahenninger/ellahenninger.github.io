@@ -18,10 +18,6 @@
   white-space: nowrap;
 }
 
-.menu-button {
-  display: none;
-}
-
 .nav-list {
   position: relative;
   display: flex;
@@ -84,61 +80,64 @@
   transition: opacity 0.35s ease, transform 0.45s var(--ease), width 0.45s var(--ease);
 }
 
+/* On phones the menu floats at the bottom of the screen, within reach of the thumb */
 @media (max-width: 700px) {
   .header {
-    align-items: stretch;
-    padding: 12px var(--gutter) 0;
-  }
-
-  .header-title {
-    position: relative;
-    display: grid;
-    place-items: center;
-    min-height: 44px;
+    justify-content: center;
+    padding: 0 var(--gutter);
   }
 
   .site-title {
     font-size: 1.35rem;
   }
 
-  .menu-button {
+  .header nav {
+    position: fixed;
+    inset: auto 0 0;
+    display: flex;
+    justify-content: center;
+    padding: 0 12px var(--tab-bar-gap);
+    pointer-events: none;
+  }
+
+  /* The page fades out behind the bar */
+  .header nav::before {
+    content: '';
     position: absolute;
-    left: -10px;
-    display: block;
-    width: 44px;
-    height: 44px;
-    color: var(--accent);
-    font-size: 1.6rem;
-    line-height: 44px;
+    inset: -28px 0 0;
+    background: linear-gradient(transparent, var(--bg) 85%);
   }
 
   .nav-list {
+    width: 100%;
+    max-width: 440px;
+    gap: 0;
+    background: rgb(255 255 255 / 0.8);
+    box-shadow: 0 0 0 1px rgb(32 82 149 / 0.1), 0 8px 28px rgb(32 82 149 / 0.2);
+    pointer-events: auto;
+  }
+
+  .nav-list li:not([aria-hidden]) {
+    flex: 1 1 auto;
+    min-width: 44px;
+  }
+
+  .nav-list a {
+    padding: 0 6px;
+    font-size: clamp(0.88rem, 4vw, 1rem);
+    line-height: calc(var(--tab-bar) - 12px);
+    text-align: center;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .nav-hover {
     display: none;
   }
+}
 
-  /* Opens over the page */
-  .nav-list.open {
-    position: absolute;
-    top: 100%;
-    right: var(--gutter);
-    left: var(--gutter);
-    display: grid;
-    justify-items: center;
-    gap: 4px;
-    padding: 11px 8px;
-    border-radius: 22px;
-    background: rgb(255 255 255 / 0.94);
-    box-shadow: 0 12px 32px rgb(32 82 149 / 0.16);
-    animation: rise 0.35s var(--ease) backwards;
-  }
-
-  .nav-list .active a {
-    background: linear-gradient(#fff, #eff5fc);
-    box-shadow: 0 0 0 1.5px rgb(32 82 149 / 0.55);
-  }
-
-  .nav-marker,
-  .nav-hover {
+/* A fixed bar would repeat on every sheet of paper */
+@media print {
+  .header nav {
     display: none;
   }
 }
