@@ -7,8 +7,12 @@ import type { SectionKey } from '../content/types';
 import { isDemo } from './config';
 import Fields from './Fields';
 import { auth } from './firebase';
+import Icon from './Icon';
+import type { IconName } from './Icon';
 import Preview from './Preview';
+import type { Device } from './Preview';
 import PublishDialog from './PublishDialog';
+import Segmented from './Segmented';
 import Settings from './Settings';
 import { CmsStore, changedSections } from './store';
 
@@ -17,10 +21,17 @@ function tidy(drafts: ReturnType<CmsStore['getState']>['drafts']) {
   return Object.fromEntries(sectionKeys.map(key => [key, cleanSection(key, drafts[key])])) as unknown as typeof drafts;
 }
 
+const icons: Record<SectionKey, IconName> = {
+  home: 'home', about: 'about', research: 'research', teaching: 'teaching', cv: 'cv', contact: 'contact',
+};
+
 export default function Workspace({ user }: { user: User }) {
   const [store] = useState(() => new CmsStore());
   const state = useSyncExternalStore(store.subscribe, store.getState);
   const [view, setView] = useState<SectionKey | 'settings'>('home');
+  const [device, setDevice] = useState<Device>(() => (window.innerWidth <= 700 ? 'phone' : 'computer'));
+  /** Small screens show either the form or the preview */
+  const [pane, setPane] = useState<'edit' | 'preview'>('edit');
   const [isPublishing, setIsPublishing] = useState(false);
   const [strictSections, setStrictSections] = useState<SectionKey[]>([]);
   const [reverting, setReverting] = useState(false);
@@ -41,10 +52,21 @@ export default function Workspace({ user }: { user: User }) {
     return () => window.removeEventListener('beforeunload', warn);
   }, [hasUnsaved]);
 
+  // Everything is saved already, so the usual shortcut only saves a little sooner
+  useEffect(() => {
+    const saveNow = (event: KeyboardEvent) => {
+      if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== 's') return;
+      event.preventDefault();
+      void store.save();
+    };
+    window.addEventListener('keydown', saveNow);
+    return () => window.removeEventListener('keydown', saveNow);
+  }, [store]);
+
   function show(next: SectionKey | 'settings') {
     setView(next);
     setReverting(false);
-    window.scrollTo(0, 0);
+    if (next === 'settings') setPane('edit');
   }
 
   async function leave() {
@@ -59,35 +81,64 @@ export default function Workspace({ user }: { user: User }) {
   const section = view === 'settings' ? null : schema[view];
   const problems = view === 'settings' ? [] : checkSection(view, drafts[view]);
 
+  const status = state.error ? 'error' : hasUnsaved ? 'saving' : changed.length > 0 ? 'draft' : 'published';
+
   return (
-    <div className="cms">
+    <div className="cms" data-pane={pane}>
       <header className="cms-top">
-        <strong>Ella Henninger</strong>
-        {isDemo && <span className="cms-demo">Demo on this computer</span>}
-        <span className="cms-status" role="status">
+        <div className="cms-brand">
+          <strong>Ella Henninger</strong>
+          {isDemo && <span className="cms-demo">Demo on this computer</span>}
+        </div>
+        <Segmented
+          label="What to show" className="cms-pane-switch" value={pane} onChange={setPane}
+          options={[{ value: 'edit', label: 'Edit', icon: 'edit' }, { value: 'preview', label: 'Preview', icon: 'eye' }]}
+        />
+        <span className="cms-status" role="status" data-status={status}>
           {state.error ?? (hasUnsaved ? 'Saving…' : changed.length > 0 ? 'Draft saved, not published yet' : 'Everything is published')}
         </span>
-        <button type="button" className="button" disabled={conflicts.length > 0} onClick={() => setIsPublishing(true)}>Publish</button>
+        <Segmented
+          label="Preview size" className="cms-device-switch" value={device} onChange={setDevice}
+          options={[{ value: 'computer', label: 'Computer', icon: 'computer' }, { value: 'phone', label: 'Phone', icon: 'phone' }]}
+        />
+        <button
+          type="button" className={changed.length > 0 ? 'button' : 'button cms-idle'}
+          disabled={conflicts.length > 0} onClick={() => setIsPublishing(true)}
+        >
+          Publish
+        </button>
       </header>
 
       <nav className="cms-nav" aria-label="Parts of the website">
-        <ul>
+        <ul style={{ '--at': view === 'settings' ? undefined : sectionKeys.indexOf(view) } as React.CSSProperties}>
           {sectionKeys.map(key => (
             <li key={key}>
-              <button type="button" className={view === key ? 'active' : ''} aria-current={view === key ? 'page' : undefined} onClick={() => show(key)}>
+              <button
+                type="button" className={view === key ? 'active' : ''} aria-current={view === key ? 'page' : undefined}
+                onClick={event => {
+                  event.currentTarget.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+                  show(key);
+                }}
+              >
+                <Icon name={icons[key]} />
                 {schema[key].title}
                 {changed.includes(key) && <span className="cms-dot"><span>changed</span></span>}
               </button>
             </li>
           ))}
           <li className="cms-nav-end">
-            <button type="button" className={view === 'settings' ? 'active' : ''} aria-current={view === 'settings' ? 'page' : undefined} onClick={() => show('settings')}>Settings</button>
+            <a href="/" target="_blank" rel="noopener noreferrer"><Icon name="open" />Open website</a>
           </li>
-          <li><button type="button" title={user.email ?? ''} onClick={leave}>Sign out</button></li>
+          <li>
+            <button type="button" className={view === 'settings' ? 'active' : ''} aria-current={view === 'settings' ? 'page' : undefined} onClick={() => show('settings')}>
+              <Icon name="settings" />Settings
+            </button>
+          </li>
+          <li><button type="button" title={user.email ?? ''} onClick={leave}><Icon name="leave" />Sign out</button></li>
         </ul>
       </nav>
 
-      <main className="cms-form">
+      <main className="cms-form" key={view}>
         {view === 'settings' || !section ? <Settings /> : (
           <>
             <div className="cms-form-head">
@@ -118,7 +169,7 @@ export default function Workspace({ user }: { user: User }) {
         )}
       </main>
 
-      <Preview content={previewContent} page={section?.page ?? '/'} />
+      <Preview content={previewContent} page={section?.page ?? '/'} device={device} />
 
       {isPublishing && (
         <PublishDialog
@@ -126,6 +177,7 @@ export default function Workspace({ user }: { user: User }) {
           onFix={key => {
             setStrictSections([...strictSections, key]);
             setIsPublishing(false);
+            setPane('edit');
             show(key);
           }}
         />

@@ -1,7 +1,9 @@
 import { useEffect, useId, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import type { ReactNode } from 'react';
 import { isOwnPage, uploadPath, visibleFields } from '../content/schema';
 import type { Field, Item, ListField, Problem, SimpleField } from '../content/schema';
+import Icon from './Icon';
 import { loadUpload, uploadImage, uploadPdf } from './uploads';
 
 interface FieldsProps {
@@ -58,7 +60,7 @@ function SimpleEditor({ field, item, problem, onChange }: EditorProps) {
     case 'checkbox':
       return (
         <div className="cms-field cms-check">
-          <input {...common} type="checkbox" checked={value === true} onChange={event => onChange(event.target.checked)} />
+          <input {...common} type="checkbox" className="cms-switch" checked={value === true} onChange={event => onChange(event.target.checked)} />
           <label htmlFor={id}>{field.label}</label>
           {field.help && <p className="cms-help" id={`${id}-help`}>{field.help}</p>}
         </div>
@@ -126,6 +128,8 @@ function findVideoId(text: string) {
   return text.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{11})/)?.[1] ?? text.trim();
 }
 
+const shortcutKey = /Mac|iP(hone|ad)/.test(navigator.userAgent) ? '⌘' : 'Ctrl+';
+
 /** A text box with buttons for bold, italic and links */
 function RichEditor({ common, value, onChange }: { common: Common; value: string; onChange: (value: string) => void }) {
   const boxRef = useRef<HTMLTextAreaElement>(null);
@@ -153,6 +157,11 @@ function RichEditor({ common, value, onChange }: { common: Common; value: string
     if (start <= end) replace(start, end, mark, mark);
   }
 
+  function toggleLink() {
+    setRange(range ? null : selection());
+    if (range) boxRef.current?.focus();
+  }
+
   function addLink() {
     const target = address.trim();
     if (!range || !target) return;
@@ -164,9 +173,9 @@ function RichEditor({ common, value, onChange }: { common: Common; value: string
   return (
     <div className="cms-rich">
       <div className="cms-toolbar">
-        <button type="button" onClick={() => wrap('**')}><strong>Bold</strong></button>
-        <button type="button" onClick={() => wrap('*')}><em>Italic</em></button>
-        <button type="button" aria-expanded={range !== null} onClick={() => setRange(range ? null : selection())}>Link</button>
+        <button type="button" aria-label="Bold" title={`Bold (${shortcutKey}B)`} onClick={() => wrap('**')}><strong>B</strong></button>
+        <button type="button" aria-label="Italic" title={`Italic (${shortcutKey}I)`} onClick={() => wrap('*')}><em>I</em></button>
+        <button type="button" aria-label="Link" title={`Link (${shortcutKey}K)`} aria-expanded={range !== null} onClick={toggleLink}><Icon name="link" /></button>
         {range && (
           <span className="cms-link-row">
             <input
@@ -174,14 +183,23 @@ function RichEditor({ common, value, onChange }: { common: Common; value: string
               onChange={event => setAddress(event.target.value)}
               onKeyDown={event => {
                 if (event.key === 'Enter') addLink();
-                if (event.key === 'Escape') setRange(null);
+                if (event.key === 'Escape') toggleLink();
               }}
             />
             <button type="button" onClick={addLink}>Add</button>
           </span>
         )}
       </div>
-      <textarea {...common} ref={boxRef} rows={3} value={value} onChange={event => onChange(event.target.value)} />
+      <textarea
+        {...common} ref={boxRef} rows={3} value={value} onChange={event => onChange(event.target.value)}
+        onKeyDown={event => {
+          if (!(event.metaKey || event.ctrlKey) || event.shiftKey || event.altKey) return;
+          const action = { b: () => wrap('**'), i: () => wrap('*'), k: toggleLink }[event.key.toLowerCase()];
+          if (!action) return;
+          event.preventDefault();
+          action();
+        }}
+      />
     </div>
   );
 }
@@ -244,6 +262,7 @@ interface UploadEditorProps {
 function UploadEditor({ common, kind, value, required, onChange }: UploadEditorProps) {
   const [status, setStatus] = useState<'idle' | 'busy'>('idle');
   const [error, setError] = useState('');
+  const [isOver, setIsOver] = useState(false);
   const url = useFileUrl(value);
   // The form may have changed while the file was on its way
   const changeRef = useRef(onChange);
@@ -265,7 +284,22 @@ function UploadEditor({ common, kind, value, required, onChange }: UploadEditorP
   }
 
   return (
-    <div className="cms-upload">
+    <div
+      className={isOver ? 'cms-upload is-over' : 'cms-upload'}
+      onDragOver={event => {
+        event.preventDefault();
+        setIsOver(true);
+      }}
+      onDragLeave={event => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setIsOver(false);
+      }}
+      onDrop={event => {
+        event.preventDefault();
+        setIsOver(false);
+        const file = event.dataTransfer.files[0];
+        if (file && status === 'idle') void upload(file);
+      }}
+    >
       {kind === 'image' && url && <img src={url} alt="" />}
       {kind === 'pdf' && url && <a href={url} target="_blank" rel="noopener noreferrer" className="text-link">Open the current PDF</a>}
       <div>
@@ -281,10 +315,17 @@ function UploadEditor({ common, kind, value, required, onChange }: UploadEditorP
           />
         </label>
         {value && !required && <button type="button" className="cms-quiet" onClick={() => onChange('')}>Remove</button>}
+        <span className="cms-drop">or drop a file here</span>
       </div>
       {error && <p className="cms-problem" role="alert">{error}</p>}
     </div>
   );
+}
+
+/** Small image in front of a list entry */
+function Thumb({ value }: { value: string }) {
+  const url = useFileUrl(value);
+  return <span className="cms-thumb">{url && <img src={url} alt="" loading="lazy" />}</span>;
 }
 
 interface ListEditorProps {
@@ -335,13 +376,21 @@ function ListEditor({ field, item, path, problems, strict, onChange }: ListEdito
     else if (open === index + by) setOpen(index);
   }
 
+  /** Opens or closes an entry. The row stays under the pointer when another entry closes above it. */
+  function toggle(index: number, row: HTMLElement) {
+    const before = row.getBoundingClientRect().top;
+    flushSync(() => setOpen(open === index ? null : index));
+    row.closest('.cms-form')?.scrollBy(0, row.getBoundingClientRect().top - before);
+  }
+
+  const imageKey = field.fields.find(entry => entry.type === 'image')?.key;
   const listProblem = problems.find(problem => problem.path.length === path.length)?.message;
 
   return (
     <section className="cms-list">
       <header>
         <h3>{field.label} <span>{items.length}</span></h3>
-        <button type="button" className="cms-add" onClick={add}>Add {field.itemName}</button>
+        <button type="button" className="cms-add" onClick={add}><Icon name="plus" />Add {field.itemName}</button>
       </header>
       {listProblem && <p className="cms-problem">{listProblem}</p>}
       <ol ref={listRef}>
@@ -354,19 +403,23 @@ function ListEditor({ field, item, path, problems, strict, onChange }: ListEdito
           return (
             <li key={typeof entry.id === 'string' ? entry.id : index} className={isOpen ? 'open' : ''}>
               <div className="cms-row">
-                <button type="button" className="cms-row-title" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : index)}>
-                  <span>{name}</span>
-                  <small>
-                    {itemProblems.length > 0 && <b>Not complete</b>}
-                    {field.noteOf?.(entry)}
-                  </small>
+                <button type="button" className="cms-row-title" aria-expanded={isOpen} onClick={event => toggle(index, event.currentTarget)}>
+                  {imageKey && <Thumb value={(entry[imageKey] as string | undefined) ?? ''} />}
+                  <span className="cms-row-text">
+                    <span>{name}</span>
+                    <small>
+                      {itemProblems.length > 0 && <b>Not complete</b>}
+                      {field.noteOf?.(entry)}
+                    </small>
+                  </span>
                 </button>
                 {!field.byDate && (
                   <>
-                    <button type="button" className="cms-icon" aria-label={`Move up: ${name}`} title="Move up" disabled={index === 0} onClick={() => move(index, -1)}>↑</button>
-                    <button type="button" className="cms-icon" aria-label={`Move down: ${name}`} title="Move down" disabled={index === items.length - 1} onClick={() => move(index, 1)}>↓</button>
+                    <button type="button" className="cms-icon" aria-label={`Move up: ${name}`} title="Move up" disabled={index === 0} onClick={() => move(index, -1)}><Icon name="up" /></button>
+                    <button type="button" className="cms-icon" aria-label={`Move down: ${name}`} title="Move down" disabled={index === items.length - 1} onClick={() => move(index, 1)}><Icon name="down" /></button>
                   </>
                 )}
+                <Icon name="chevron" />
               </div>
               {isOpen && (
                 <div className="cms-item">

@@ -3,7 +3,9 @@ import { MemoryRouter, useLocation, useNavigate } from 'react-router-dom';
 import App from '../App';
 import { ContentContext } from '../content/context';
 import type { Content } from '../content/types';
-import type { PreviewMessage } from './Preview';
+import type { PreviewMessage, PreviewReply } from './Preview';
+
+const reply = (message: PreviewReply) => window.parent.postMessage(message, window.location.origin);
 
 /** Follows the page chosen in the CMS */
 function Follow({ page }: { page: string }) {
@@ -15,6 +17,8 @@ function Follow({ page }: { page: string }) {
     // Only when the CMS shows another page, so that links in the preview keep working
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [page]);
+
+  useEffect(() => reply({ type: 'cms-preview-page', page: pathname }), [pathname]);
 
   return null;
 }
@@ -29,7 +33,7 @@ export default function PreviewSite() {
       if (event.data.type === 'cms-content') setShown({ content: event.data.content, page: event.data.page });
     };
     window.addEventListener('message', receive);
-    window.parent.postMessage({ type: 'cms-preview-ready' }, window.location.origin);
+    reply({ type: 'cms-preview-ready' });
     return () => window.removeEventListener('message', receive);
   }, []);
 

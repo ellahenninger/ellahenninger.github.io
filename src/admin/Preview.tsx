@@ -8,7 +8,16 @@ export interface PreviewMessage {
   page: string;
 }
 
+export type Device = 'computer' | 'phone';
+
+/** What the preview tells the CMS around it */
+export type PreviewReply = { type: 'cms-preview-ready' } | { type: 'cms-preview-page'; page: string };
+
 const widths = { computer: 1240, phone: 390 };
+const phoneHeight = 800;
+const barHeight = 36;
+/** Room for the edge of the phone */
+const phoneEdge = 10;
 
 /** New uploads are not on the site yet, so the preview gets them from the database */
 function useWithUploads(content: Content) {
@@ -33,18 +42,27 @@ function useWithUploads(content: Content) {
   }, [json, urls]);
 }
 
-export default function Preview({ content, page }: { content: Content; page: string }) {
+export default function Preview({ content, page, device }: { content: Content; page: string; device: Device }) {
   const frameRef = useRef<HTMLIFrameElement>(null);
   const areaRef = useRef<HTMLDivElement>(null);
   const [isReady, setIsReady] = useState(false);
-  const [device, setDevice] = useState<keyof typeof widths>('computer');
+  const [shownPage, setShownPage] = useState(page);
   const [area, setArea] = useState({ width: 0, height: 0 });
   const shownContent = useWithUploads(content);
-  const scale = Math.min(1, area.width / widths[device]);
+
+  // On a phone, the preview fills the screen instead of drawing a phone inside it
+  const isPhone = device === 'phone';
+  const edge = isPhone && area.width > 500 ? phoneEdge : 0;
+  const width = isPhone && edge ? widths.phone : area.width;
+  const height = isPhone && edge ? Math.min(area.height - 2 * edge, phoneHeight) : area.height;
+  const pageHeight = height - (isPhone ? 0 : barHeight);
+  const scale = Math.min(1, width / widths[device]) || 1;
 
   useEffect(() => {
-    const receive = (event: MessageEvent) => {
-      if (event.source === frameRef.current?.contentWindow && event.data?.type === 'cms-preview-ready') setIsReady(true);
+    const receive = (event: MessageEvent<PreviewReply>) => {
+      if (event.source !== frameRef.current?.contentWindow) return;
+      if (event.data?.type === 'cms-preview-ready') setIsReady(true);
+      if (event.data?.type === 'cms-preview-page') setShownPage(event.data.page);
     };
     window.addEventListener('message', receive);
     const observer = new ResizeObserver(([{ contentRect }]) => setArea({ width: contentRect.width, height: contentRect.height }));
@@ -62,23 +80,14 @@ export default function Preview({ content, page }: { content: Content; page: str
   }, [isReady, shownContent, page]);
 
   return (
-    <aside className="cms-preview" aria-label="Preview">
-      <div className="cms-preview-bar">
-        <h2>Preview</h2>
-        <div role="group" aria-label="Preview size">
-          {(['computer', 'phone'] as const).map(name => (
-            <button key={name} type="button" className={device === name ? 'active' : ''} aria-pressed={device === name} onClick={() => setDevice(name)}>
-              {name === 'computer' ? 'Computer' : 'Phone'}
-            </button>
-          ))}
-        </div>
-      </div>
-      <div className="cms-preview-area" ref={areaRef}>
+    <aside className="cms-preview" aria-label="Preview" ref={areaRef}>
+      <div className={`cms-window is-${device}`} data-edge={edge > 0 || undefined} style={{ width, height }}>
+        {!isPhone && <p className="cms-address">ellahenninger.github.io{shownPage === '/' ? '' : shownPage}</p>}
         <iframe
           ref={frameRef}
           src="/admin/preview.html"
           title="Preview of the website"
-          style={{ width: widths[device], height: area.height / (scale || 1), left: Math.max(0, (area.width - widths[device]) / 2), transform: `scale(${scale})` }}
+          style={{ width: width / scale, height: pageHeight / scale, transform: `scale(${scale})` }}
         />
       </div>
     </aside>
