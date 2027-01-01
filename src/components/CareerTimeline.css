@@ -1,6 +1,7 @@
 .timeline {
   --bar: 26px;
   --dot: 14px;
+  --dot-row: 19px;
   padding: 2rem 0;
   border-top: 1px solid var(--line);
 }
@@ -93,12 +94,12 @@
 }
 
 .timeline-track.dots {
-  height: calc(var(--rows) * (var(--dot) + 5px) + 4px);
+  height: calc(var(--rows) * var(--dot-row));
 }
 
 .timeline-track.dots button {
   top: auto;
-  bottom: calc(var(--row) * (var(--dot) + 5px));
+  bottom: calc(var(--row) * var(--dot-row) + (var(--dot-row) - var(--dot)) / 2);
   width: var(--dot);
   height: var(--dot);
   margin-left: calc(var(--dot) / -2);
@@ -115,7 +116,7 @@
 .timeline-track.dots button::after {
   content: '';
   position: absolute;
-  inset: -3px -6px;
+  inset: calc((var(--dot) - var(--dot-row)) / 2) -5px;
 }
 
 .timeline-track.dots button.selected {
@@ -148,6 +149,11 @@
 }
 
 @media (max-width: 860px) {
+  /* Big enough for a finger */
+  .timeline {
+    --dot-row: 24px;
+  }
+
   .timeline-years {
     left: 0;
   }

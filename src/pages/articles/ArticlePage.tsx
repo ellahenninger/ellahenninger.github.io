@@ -15,7 +15,7 @@ export default function ArticlePage() {
 
   return (
     <article className="page article">
-      <Link to="/research" className="article-back"><Arrow /> All research</Link>
+      <Link to="/research/" className="article-back"><Arrow /> All research</Link>
       <h1 className="page-title">{project.title}</h1>
       <section className="split">
         <h2>Authors</h2>

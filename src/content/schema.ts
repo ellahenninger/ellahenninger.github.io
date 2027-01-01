@@ -16,7 +16,9 @@ interface Common {
 export type Item = Record<string, unknown>;
 
 export type SimpleField = Common & (
-  | { type: 'text' | 'textarea' | 'rich' | 'url' | 'email' | 'date' | 'period' | 'youtube' | 'image' | 'pdf' | 'checkbox' }
+  | { type: 'text' | 'textarea' | 'rich' | 'url' | 'email' | 'date' | 'period' | 'youtube' | 'pdf' | 'checkbox' }
+  /** Uploads are scaled down to this many pixels, about twice the size shown */
+  | { type: 'image'; maxSide: number }
   /** A web address, or a page on this site */
   | { type: 'link' }
   /** One text per line */
@@ -68,7 +70,7 @@ export const schema: Record<SectionKey, SectionSchema> = {
     title: 'Home',
     page: '/',
     fields: [
-      { key: 'portrait', label: 'Portrait', type: 'image', required: true },
+      { key: 'portrait', label: 'Portrait', type: 'image', maxSide: 1000, required: true },
       { key: 'role', label: 'Role', type: 'textarea', required: true, help: 'Each line appears on its own line.' },
       { key: 'intro', label: 'Introduction', type: 'rich', required: true, help: markupHelp },
       { key: 'interests', label: 'Research interests', type: 'lines', help: 'One per line.' },
@@ -81,7 +83,7 @@ export const schema: Record<SectionKey, SectionSchema> = {
       { key: 'research', label: 'My Research', type: 'rich', required: true, help: paragraphHelp },
       { key: 'findings', label: 'Key Research Findings', type: 'rich', help: paragraphHelp },
       { key: 'videoId', label: 'YouTube video', type: 'youtube', help: 'Paste the address of the video. Leave empty for no video.' },
-      { key: 'videoPoster', label: 'Video cover image', type: 'image', help: 'Shown until the visitor presses play.' },
+      { key: 'videoPoster', label: 'Video cover image', type: 'image', maxSide: 1280, help: 'Shown until the visitor presses play.' },
       {
         key: 'workshops', label: 'Workshops & Conferences', type: 'list', itemName: 'workshop', byDate: true,
         titleOf: item => text(item.title), noteOf: item => [text(item.date), text(item.location)].filter(Boolean).join(' · '),
@@ -116,7 +118,7 @@ export const schema: Record<SectionKey, SectionSchema> = {
           { key: 'link', label: 'Link', type: 'link', required: true, help: 'The address of the paper. No address yet? Create a page for it on this site.' },
           { key: 'description', label: 'Short description', type: 'textarea', help: 'One sentence. Not shown for photo tiles.' },
           { key: 'abstract', label: 'Abstract', type: 'rich', help: markupHelp },
-          { key: 'thumbnail', label: 'Image', type: 'image' },
+          { key: 'thumbnail', label: 'Image', type: 'image', maxSide: 800 },
           { key: 'isPhoto', label: 'Show as a photo tile', type: 'checkbox', help: 'For photos. Leave off for charts and maps, so nothing is cut off.' },
         ],
       },

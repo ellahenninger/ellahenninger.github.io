@@ -101,8 +101,10 @@ function SimpleEditor({ field, item, problem, onChange }: EditorProps) {
       control = <LinkEditor common={common} value={text} title={typeof item.title === 'string' ? item.title : ''} onChange={onChange} />;
       break;
     case 'image':
+      control = <UploadEditor common={common} kind="image" upload={file => uploadImage(file, field.maxSide)} value={text} required={field.required} onChange={onChange} />;
+      break;
     case 'pdf':
-      control = <UploadEditor common={common} kind={field.type} value={text} required={field.required} onChange={onChange} />;
+      control = <UploadEditor common={common} kind="pdf" upload={uploadPdf} value={text} required={field.required} onChange={onChange} />;
       break;
     case 'youtube':
       control = <input {...common} type="text" value={text} onChange={event => onChange(findVideoId(event.target.value))} />;
@@ -254,12 +256,14 @@ function useFileUrl(value: string) {
 interface UploadEditorProps {
   common: Common;
   kind: 'image' | 'pdf';
+  /** Stores a file and returns its address */
+  upload: (file: File) => Promise<string>;
   value: string;
   required?: boolean;
   onChange: (value: string) => void;
 }
 
-function UploadEditor({ common, kind, value, required, onChange }: UploadEditorProps) {
+function UploadEditor({ common, kind, upload, value, required, onChange }: UploadEditorProps) {
   const [status, setStatus] = useState<'idle' | 'busy'>('idle');
   const [error, setError] = useState('');
   const [isOver, setIsOver] = useState(false);
@@ -270,11 +274,11 @@ function UploadEditor({ common, kind, value, required, onChange }: UploadEditorP
     changeRef.current = onChange;
   });
 
-  async function upload(file: File) {
+  async function receive(file: File) {
     setStatus('busy');
     setError('');
     try {
-      changeRef.current(await (kind === 'image' ? uploadImage(file) : uploadPdf(file)));
+      changeRef.current(await upload(file));
     } catch (cause) {
       const isOurs = cause instanceof Error && !('code' in cause);
       if (!isOurs) console.error(cause);
@@ -297,7 +301,7 @@ function UploadEditor({ common, kind, value, required, onChange }: UploadEditorP
         event.preventDefault();
         setIsOver(false);
         const file = event.dataTransfer.files[0];
-        if (file && status === 'idle') void upload(file);
+        if (file && status === 'idle') void receive(file);
       }}
     >
       {kind === 'image' && url && <img src={url} alt="" />}
@@ -309,7 +313,7 @@ function UploadEditor({ common, kind, value, required, onChange }: UploadEditorP
             {...common} type="file" accept={kind === 'image' ? 'image/*' : 'application/pdf'} disabled={status === 'busy'}
             onChange={event => {
               const file = event.target.files?.[0];
-              if (file) void upload(file);
+              if (file) void receive(file);
               event.target.value = '';
             }}
           />

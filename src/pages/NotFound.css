@@ -1,0 +1,97 @@
+/* Fills the space between header and footer, with the message in the middle */
+.main-content:has(.not-found),
+.page-enter:has(.not-found) {
+  display: grid;
+}
+
+.not-found {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: var(--page-top);
+  text-align: center;
+  /* The haze may be wider than a small phone */
+  overflow-x: clip;
+}
+
+.not-found .page-title {
+  margin-bottom: 0.9rem;
+}
+
+.not-found-text {
+  font-size: 1.12rem;
+  text-wrap: balance;
+}
+
+.not-found-text p {
+  margin: 0;
+}
+
+/* The number dissolves into drifting haze */
+.not-found-number {
+  position: relative;
+  margin: 0 0 clamp(0.5rem, 2vh, 1.25rem);
+  font-family: var(--font-title);
+  font-weight: 700;
+  font-size: clamp(5.5rem, min(26vw, 28vh), 13rem);
+  font-variant-numeric: lining-nums;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: transparent;
+  background: linear-gradient(var(--accent) 15%, rgb(32 82 149 / 0.08) 92%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+.not-found-number::before,
+.not-found-number::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -35% 5% -5% -45%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(150 186 228 / 0.55), transparent);
+  animation: not-found-drift 14s ease-in-out infinite alternate;
+}
+
+.not-found-number::after {
+  inset: 0 -45% -30% 25%;
+  background: radial-gradient(closest-side, rgb(226 206 172 / 0.5), transparent);
+  animation-duration: 19s;
+  animation-direction: alternate-reverse;
+}
+
+@keyframes not-found-drift {
+  from {
+    transform: translateX(-9%) scale(0.95);
+  }
+
+  to {
+    transform: translateX(9%) scale(1.08);
+  }
+}
+
+.not-found-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem 1.75rem;
+  margin-top: 1.9rem;
+}
+
+.not-found-link {
+  padding: 0.5em 0;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.not-found-link .arrow {
+  margin-left: 0.15em;
+  transition: transform 0.35s var(--ease);
+}
+
+.not-found-link:hover .arrow {
+  transform: translateX(3px);
+}

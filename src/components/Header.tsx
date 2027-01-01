@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { withSlash } from '../pages';
 import './Header.css';
 
 const navItems = [
   { name: 'Home', path: '/' },
-  { name: 'About', path: '/about' },
-  { name: 'Research', path: '/research' },
-  { name: 'Teaching', path: '/teaching' },
-  { name: 'CV', path: '/cv' },
+  { name: 'About', path: '/about/' },
+  { name: 'Research', path: '/research/' },
+  { name: 'Teaching', path: '/teaching/' },
+  { name: 'CV', path: '/cv/' },
 ];
 
 interface Place {
@@ -61,7 +62,7 @@ export default function Header() {
           {marker && <li aria-hidden="true" className={`nav-marker${marker.glides ? ' glides' : ''}`} style={toStyle(marker)} />}
           {navItems.map(item => {
             const isActive =
-              item.path === '/' ? pathname === '/' : pathname.startsWith(item.path);
+              item.path === '/' ? pathname === '/' : withSlash(pathname).startsWith(item.path);
             return (
               <li
                 key={item.path}

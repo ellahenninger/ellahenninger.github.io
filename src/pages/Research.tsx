@@ -7,6 +7,7 @@ import Reveal from '../components/Reveal';
 import RichText from '../components/RichText';
 import { useContent } from '../content/context';
 import type { Project, ProjectType } from '../content/types';
+import { withSlash } from '../pages';
 import './Research.css';
 
 type Filter = ProjectType | 'All';
@@ -42,7 +43,7 @@ function ProjectEntry({ project }: { project: Project }) {
         <h3>
           {isExternal
             ? <a href={project.link} target="_blank" rel="noopener noreferrer">{title}</a>
-            : <Link to={project.link}>{title}</Link>}
+            : <Link to={withSlash(project.link)}>{title}</Link>}
         </h3>
         {/* For the city briefs the description only repeats the title */}
         {!project.isPhoto && project.description && <p className="project-description">{project.description}</p>}

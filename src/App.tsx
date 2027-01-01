@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Routes, Route, useLocation } from 'react-router-dom';
 
 import Home from './pages/Home';
@@ -11,10 +12,17 @@ import Footer from './components/Footer';
 import ScrollToTop from './components/ScrollToTop';
 import ArticlePage from './pages/articles/ArticlePage';
 import NotFound from './pages/NotFound';
+import { useContent } from './content/context';
+import { pageTitle } from './pages';
 import './App.css';
 
 function Pages() {
   const { pathname } = useLocation();
+  const title = pageTitle(pathname, useContent());
+
+  useEffect(() => {
+    document.title = title;
+  }, [title]);
 
   return (
     // The key restarts the entrance animation on every page change

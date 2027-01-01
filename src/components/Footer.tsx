@@ -1,4 +1,5 @@
 import { useContent } from '../content/context';
+import { useToday } from '../today';
 import './Footer.css';
 
 // Icons are part of the site, so visiting a page sends nothing to other servers
@@ -27,11 +28,12 @@ const profiles = [
 
 export default function Footer() {
   const { contact } = useContent();
+  const year = useToday().slice(0, 4);
 
   return (
     <footer className="footer">
       <div className="footer-content">
-        <p>&copy; {new Date().getFullYear()} Ella Henninger. All rights reserved.</p>
+        <p>&copy; {year} Ella Henninger. All rights reserved.</p>
         <ul>
           {profiles.filter(profile => contact[profile.key]).map(profile => (
             <li key={profile.name}>

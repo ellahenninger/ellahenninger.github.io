@@ -6,8 +6,12 @@ import RichText, { Paragraphs } from '../components/RichText';
 import { useContent } from '../content/context';
 import './About.css';
 
+const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sept', 'Oct', 'Nov', 'Dec'];
+
+/** "2025-09-04" becomes "4 Sept 2025", the same in every browser and time zone */
 function formatDate(date: string) {
-  return new Date(date).toLocaleDateString('en-GB', { year: 'numeric', month: 'short', day: 'numeric' });
+  const [year, month, day] = date.split('-').map(Number);
+  return `${day} ${months[month - 1]} ${year}`;
 }
 
 /** Contacts YouTube only after the visitor presses play. */

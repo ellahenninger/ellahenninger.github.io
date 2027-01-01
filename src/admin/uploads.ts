@@ -4,7 +4,6 @@ import { db } from './firebase';
 
 // Files are kept in the database itself, which avoids a paid Firebase plan. One document holds up to 1 MB.
 const MAX_BYTES = 950_000;
-const MAX_SIDE = 1400;
 
 const loaded = new Map<string, Promise<string | null>>();
 
@@ -42,9 +41,9 @@ async function readImage(file: File) {
 }
 
 /** Scales the image down and saves it. This also removes hidden data such as the place a photo was taken. */
-export async function uploadImage(file: File) {
+export async function uploadImage(file: File, maxSide: number) {
   const image = await readImage(file);
-  const scale = Math.min(1, MAX_SIDE / Math.max(image.width, image.height));
+  const scale = Math.min(1, maxSide / Math.max(image.width, image.height));
   const canvas = document.createElement('canvas');
   canvas.width = Math.round(image.width * scale);
   canvas.height = Math.round(image.height * scale);
@@ -54,7 +53,7 @@ export async function uploadImage(file: File) {
   context.imageSmoothingQuality = 'high';
   context.drawImage(image, 0, 0, canvas.width, canvas.height);
 
-  for (const quality of [0.88, 0.75, 0.6]) {
+  for (const quality of [0.82, 0.7, 0.55]) {
     const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, 'image/jpeg', quality));
     if (blob && blob.size <= MAX_BYTES) return save(blob, 'jpg');
   }

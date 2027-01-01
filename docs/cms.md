@@ -70,8 +70,10 @@ The key can only start and stop updates of the website. It cannot change the cod
 | Access rules of the database | `firestore.rules` |
 | Copies published content into the site | `scripts/pull-content.ts` |
 | Workflow behind the Publish button | `.github/workflows/publish.yml` |
+| Writes every page as complete HTML for search engines and AI agents | `src/prerender.tsx`, `scripts/pages.ts` |
 
 - **Try it without a Firebase project:** `npm run cms:demo` starts the editor with a test database on your computer. It needs the Firebase CLI and Java 21 or later.
 - **The database is the only place to edit content.** The first publish stores every part of the website there.
 - **The files in `src/content/data` and `public/uploads` are an automatic backup.** Each update overwrites them and commits them to `main`, so do not edit them by hand. Older texts can be found with `git log -p src/content/data`.
+- **Titles, descriptions, `sitemap.xml`, `robots.txt` and `llms.txt` are written during each build,** from the published content. There is nothing to maintain by hand. To see the result, run `npm run build` and look in `dist`.
 - **Bad content never goes online:** if a check fails, the workflow stops and the website stays as it is.

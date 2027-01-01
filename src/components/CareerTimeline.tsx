@@ -1,9 +1,11 @@
 import { useMemo, useState } from 'react';
-import type { CSSProperties } from 'react';
+import type { CSSProperties, MouseEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { useContent } from '../content/context';
 import { readPeriod } from '../content/periods';
 import type { CvSection, Project } from '../content/types';
+import { withSlash } from '../pages';
+import { useToday } from '../today';
 import Arrow from './Arrow';
 import './CareerTimeline.css';
 
@@ -20,9 +22,6 @@ interface Mark {
   link?: string;
 }
 
-const today = new Date();
-const now = today.getFullYear() + today.getMonth() / 12 + 1 / 24;
-
 /** Puts each mark in the first row where it does not touch the one before it */
 function arrange(marks: Omit<Mark, 'row'>[], gap: number): Mark[] {
   const rowEnds: number[] = [];
@@ -37,7 +36,7 @@ function arrange(marks: Omit<Mark, 'row'>[], gap: number): Mark[] {
 }
 
 /** Reads the periods straight from the CV entries, so the chart follows the text */
-function periods({ title: sectionTitle, items }: CvSection) {
+function periods({ title: sectionTitle, items }: CvSection, now: number) {
   return arrange(
     items.flatMap(({ years = '', title = '', short }, index) => {
       const period = readPeriod(years);
@@ -58,15 +57,16 @@ function papers(projects: Project[]) {
         const when = [journal, date.slice(0, 4)].filter(Boolean).join(', ');
         return { id: `paper-${id}`, start: time, end: time, ongoing: false, label: title, when, title, link };
       }),
-    0.45,
+    // Leaves room for a finger between the dots
+    0.7,
   );
 }
 
-function buildTimeline(sections: CvSection[], projects: Project[]) {
+function buildTimeline(sections: CvSection[], projects: Project[], now: number) {
   const lanes = [
     ...sections
       .filter(section => section.layout === 'periods')
-      .map(section => ({ name: section.lane || section.title, marks: periods(section), dots: false })),
+      .map(section => ({ name: section.lane || section.title, marks: periods(section, now), dots: false })),
     { name: 'Papers', marks: papers(projects), dots: true },
   ].filter(lane => lane.marks.length > 0);
 
@@ -83,14 +83,27 @@ function buildTimeline(sections: CvSection[], projects: Project[]) {
 
 export default function CareerTimeline() {
   const { cv, research } = useContent();
+  const [year, month] = useToday().split('-').map(Number);
+  const now = year + (month - 1) / 12 + 1 / 24;
   const { lanes, marks: allMarks, percent, years } = useMemo(
-    () => buildTimeline(cv.sections, research.projects),
-    [cv.sections, research.projects],
+    () => buildTimeline(cv.sections, research.projects, now),
+    [cv.sections, research.projects, now],
   );
   const [selectedId, setSelectedId] = useState<string>();
   const selected = allMarks.find(mark => mark.id === selectedId) ?? allMarks.find(mark => mark.ongoing) ?? allMarks[0];
 
   if (!selected) return null;
+
+  /** A tap next to a small mark still finds it */
+  function selectNearest({ target, currentTarget, clientX, clientY }: MouseEvent<HTMLElement>, marks: Mark[]) {
+    if (target !== currentTarget) return;
+    const distances = [...currentTarget.children].map(child => {
+      const { left, right, top, bottom } = child.getBoundingClientRect();
+      return Math.hypot(Math.max(left - clientX, 0, clientX - right), Math.max(top - clientY, 0, clientY - bottom));
+    });
+    const nearest = Math.min(...distances);
+    if (nearest < 24) setSelectedId(marks[distances.indexOf(nearest)].id);
+  }
 
   return (
     <section className="timeline" aria-label="Career timeline">
@@ -106,6 +119,7 @@ export default function CareerTimeline() {
             <div
               className={`timeline-track${dots ? ' dots' : ''}`}
               style={{ '--rows': Math.max(...marks.map(mark => mark.row)) + 1 } as CSSProperties}
+              onClick={event => selectNearest(event, marks)}
             >
               {marks.map(mark => (
                 <button
@@ -138,7 +152,7 @@ export default function CareerTimeline() {
             {selected.link?.startsWith('http') && (
               <a href={selected.link} target="_blank" rel="noopener noreferrer">{selected.title} <Arrow external /></a>
             )}
-            {selected.link?.startsWith('/') && <Link to={selected.link}>{selected.title} <Arrow /></Link>}
+            {selected.link?.startsWith('/') && <Link to={withSlash(selected.link)}>{selected.title} <Arrow /></Link>}
             {!selected.link && selected.title}
           </div>
         </div>
