@@ -2,25 +2,29 @@ import { useEffect, useRef, useState } from 'react';
 import { checkSection, cleanSection, schema } from '../content/schema';
 import type { SectionKey } from '../content/types';
 import Icon from './Icon';
-import { NotConnectedError, actionsPage, startBuild, waitUntilLive } from './github';
+import { NotConnectedError, actionsPage, startBuild } from './github';
+import { siteAddress } from './site';
+import type { SiteStatus } from './site';
 import { changedSections } from './store';
 import type { CmsState, CmsStore } from './store';
 
 type Step =
-  | { name: 'choose' | 'saving' | 'building' | 'live' | 'slow' | 'not-connected' }
+  | { name: 'choose' | 'saving' | 'building' | 'not-connected' }
   | { name: 'failed'; message: string };
 
 interface PublishDialogProps {
   store: CmsStore;
   state: CmsState;
+  site: SiteStatus;
   onClose: () => void;
+  /** The content is published, but the update of the website did not start */
+  onNotStarted: () => void;
   /** Opens a section with something missing */
   onFix: (key: SectionKey) => void;
 }
 
-export default function PublishDialog({ store, state, onClose, onFix }: PublishDialogProps) {
+export default function PublishDialog({ store, state, site, onClose, onNotStarted, onFix }: PublishDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const waitingRef = useRef<AbortController | null>(null);
   const [changed] = useState(() => changedSections(state));
   const [skipped, setSkipped] = useState<SectionKey[]>([]);
   const [step, setStep] = useState<Step>({ name: 'choose' });
@@ -28,21 +32,22 @@ export default function PublishDialog({ store, state, onClose, onFix }: PublishD
   const incomplete = changed.filter(key => checkSection(key, cleanSection(key, state.drafts[key])).length > 0);
   const chosen = changed.filter(key => !skipped.includes(key) && !incomplete.includes(key));
 
+  const isBuilding = step.name === 'building';
+  const isLive = isBuilding && site === 'live';
+
   useEffect(() => {
     dialogRef.current?.showModal();
-    return () => waitingRef.current?.abort();
   }, []);
 
   async function publish(keys: SectionKey[]) {
     try {
       setStep({ name: 'saving' });
-      const version = await store.publish(keys);
-      await startBuild();
+      await store.publish(keys);
+      await startBuild().catch(error => {
+        onNotStarted();
+        throw error;
+      });
       setStep({ name: 'building' });
-      waitingRef.current = new AbortController();
-      const { signal } = waitingRef.current;
-      const isLive = await waitUntilLive(version, signal);
-      if (!signal.aborted) setStep({ name: isLive ? 'live' : 'slow' });
     } catch (error) {
       if (error instanceof NotConnectedError) return setStep({ name: 'not-connected' });
       console.error(error);
@@ -82,9 +87,9 @@ export default function PublishDialog({ store, state, onClose, onFix }: PublishD
         )}
         <div aria-live="polite">
           {step.name === 'saving' && <p className="cms-working">Saving…</p>}
-          {step.name === 'building' && <p className="cms-working">The website is being updated. This takes a few minutes. You can close this window and keep working.</p>}
-          {step.name === 'live' && <p className="cms-done"><Icon name="check" />Done. The changes are on the website. If you still see the old version, reload the page.</p>}
-          {step.name === 'slow' && <p>This takes longer than usual. <a href={actionsPage} target="_blank" rel="noopener noreferrer" className="text-link">See what GitHub is doing</a></p>}
+          {isBuilding && site !== 'live' && site !== 'late' && <p className="cms-working">The website is being updated. This takes about a minute. You can close this window and keep working: the top of the page shows when it is done.</p>}
+          {isLive && <p className="cms-done"><Icon name="check" />Done. The changes are on the website.</p>}
+          {isBuilding && site === 'late' && <p>This takes longer than usual. <a href={actionsPage} target="_blank" rel="noopener noreferrer" className="text-link">See what GitHub is doing</a></p>}
           {step.name === 'not-connected' && <p>Your changes are ready, but the website cannot be updated from here yet. Add the GitHub key under Settings, then publish again.</p>}
           {step.name === 'failed' && <p className="cms-problem">{step.message}</p>}
         </div>
@@ -99,7 +104,7 @@ export default function PublishDialog({ store, state, onClose, onFix }: PublishD
             </button>
           )}
           {step.name === 'failed' && <button type="button" className="button" onClick={() => publish(chosen)}>Try again</button>}
-          {step.name === 'live' && <a className="button" href="/" target="_blank" rel="noopener noreferrer">Open the website</a>}
+          {isLive && <a className="button" href={siteAddress(state.version)} target="_blank" rel="noopener noreferrer">Open the website</a>}
         </footer>
       </div>
     </dialog>

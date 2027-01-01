@@ -3,14 +3,23 @@ import { GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut } from
 import type { User } from 'firebase/auth';
 import { doc, getDoc } from 'firebase/firestore';
 import { auth, db } from './firebase';
+import Welcome from './Welcome';
 import Workspace from './Workspace';
 
-type Access = { status: 'checking' | 'signed-out' } | { status: 'editor' | 'refused' | 'failed'; user: User };
+type Access =
+  | { status: 'checking' | 'signed-out' }
+  | { status: 'refused' | 'failed'; user: User }
+  | { status: 'editor'; user: User; name: string };
+
+/** Remembers in this tab who was welcomed, so that reloading goes straight back to work */
+const welcomedKey = 'cms-welcomed';
 
 async function findAccess(user: User): Promise<Access> {
   try {
     const entry = await getDoc(doc(db, 'editors', (user.email ?? '').toLowerCase()));
-    return { status: entry.exists() ? 'editor' : 'refused', user };
+    if (!entry.exists()) return { status: 'refused', user };
+    const { name } = entry.data();
+    return { status: 'editor', user, name: typeof name === 'string' ? name.trim() : '' };
   } catch (error) {
     console.error(error);
     return { status: 'failed', user };
@@ -60,11 +69,16 @@ function SignIn() {
 /** Lets only editors through. The database checks this again for every request. */
 export default function Gate() {
   const [access, setAccess] = useState<Access>({ status: 'checking' });
+  const [welcomed, setWelcomed] = useState(() => sessionStorage.getItem(welcomedKey));
 
   useEffect(() => {
     let latest = 0;
     return onAuthStateChanged(auth, async user => {
       const current = ++latest;
+      if (!user) {
+        sessionStorage.removeItem(welcomedKey);
+        setWelcomed(null);
+      }
       const next: Access = user ? await findAccess(user) : { status: 'signed-out' };
       if (current === latest) setAccess(next);
     });
@@ -72,7 +86,19 @@ export default function Gate() {
 
   if (access.status === 'checking') return <main className="cms-message"><p>One moment…</p></main>;
   if (access.status === 'signed-out') return <SignIn />;
-  if (access.status === 'editor') return <Workspace key={access.user.uid} user={access.user} />;
+  if (access.status === 'editor') {
+    const { user, name } = access;
+    if (welcomed === user.uid) return <Workspace key={user.uid} user={user} />;
+    return (
+      <Welcome
+        key={user.uid} user={user} name={name}
+        onContinue={() => {
+          sessionStorage.setItem(welcomedKey, user.uid);
+          setWelcomed(user.uid);
+        }}
+      />
+    );
+  }
 
   return (
     <main className="cms-message">

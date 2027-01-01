@@ -11,6 +11,8 @@ export interface CmsState {
   ready: boolean;
   drafts: Content;
   published: Content;
+  /** Number of the version published last, or null if nothing was published yet */
+  version: number | null;
   /** Sections with changes that are not saved yet */
   unsaved: SectionKey[];
   /** Sections that somebody else saved while they were being edited here */
@@ -29,7 +31,7 @@ export function changedSections({ drafts, published }: CmsState) {
 /** Keeps the drafts in step with the database: saves edits after a short pause and receives other people's */
 export class CmsStore {
   private state: CmsState = {
-    ready: false, drafts: bundledContent, published: bundledContent, unsaved: [], conflicts: [], error: null,
+    ready: false, drafts: bundledContent, published: bundledContent, version: null, unsaved: [], conflicts: [], error: null,
   };
   private listeners = new Set<() => void>();
   /** Marks saves made in this window */
@@ -72,7 +74,9 @@ export class CmsStore {
       onSnapshot(collection(db, 'published'), snapshot => {
         const published = { ...this.state.published };
         const drafts = { ...this.state.drafts };
+        let { version } = this.state;
         for (const { id, data } of snapshot.docs.map(entry => ({ id: entry.id, data: entry.data() }))) {
+          if (id === 'meta') version = data.version;
           if (!isSection(id)) continue;
           const content = cleanSection(id, JSON.parse(data.json));
           Object.assign(published, { [id]: content });
@@ -80,7 +84,7 @@ export class CmsStore {
           if (!this.hasDraft.has(id) && !this.state.unsaved.includes(id)) Object.assign(drafts, { [id]: content });
         }
         publishedReady = true;
-        this.update({ published, drafts });
+        this.update({ published, drafts, version });
         check();
       }, this.fail),
 
@@ -189,7 +193,7 @@ export class CmsStore {
     }
   }
 
-  /** Marks these sections as the public version and returns its number */
+  /** Marks these sections as the public version */
   async publish(keys: SectionKey[]) {
     await this.save();
     if (this.state.unsaved.length > 0) throw new Error('Some changes could not be saved, so nothing was published. Try again in a moment.');
@@ -205,7 +209,6 @@ export class CmsStore {
     }
     batch.set(doc(db, 'published', 'meta'), { version });
     await batch.commit();
-    return version;
   }
 }
 

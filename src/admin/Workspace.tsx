@@ -14,6 +14,7 @@ import type { Device } from './Preview';
 import PublishDialog from './PublishDialog';
 import Segmented from './Segmented';
 import Settings from './Settings';
+import { siteAddress, useSiteStatus } from './site';
 import { CmsStore, changedSections } from './store';
 
 /** The preview shows tidy content, as it will be published */
@@ -37,6 +38,9 @@ export default function Workspace({ user }: { user: User }) {
   const [reverting, setReverting] = useState(false);
   const { drafts, unsaved, conflicts } = state;
   const changed = changedSections(state);
+  const [notStarted, setNotStarted] = useState<number | null>(null);
+  const siteStatus = useSiteStatus(state.version);
+  const site = siteStatus === 'updating' && notStarted === state.version ? 'late' : siteStatus;
   const previewContent = useMemo(() => tidy(drafts), [drafts]);
 
   useEffect(() => {
@@ -97,6 +101,13 @@ export default function Workspace({ user }: { user: User }) {
         <span className="cms-status" role="status" data-status={status}>
           {state.error ?? (hasUnsaved ? 'Saving…' : changed.length > 0 ? 'Draft saved, not published yet' : 'Everything is published')}
         </span>
+        <span className="cms-site" role="status" data-site={site}>
+          {site === 'updating' && 'Website is updating…'}
+          {site === 'live' && <><Icon name="check" />Website is up to date</>}
+          {site === 'late' && (
+            <button type="button" className="cms-quiet" onClick={() => setIsPublishing(true)}>Website is not updated yet</button>
+          )}
+        </span>
         <Segmented
           label="Preview size" className="cms-device-switch" value={device} onChange={setDevice}
           options={[{ value: 'computer', label: 'Computer', icon: 'computer' }, { value: 'phone', label: 'Phone', icon: 'phone' }]}
@@ -127,7 +138,7 @@ export default function Workspace({ user }: { user: User }) {
             </li>
           ))}
           <li className="cms-nav-end">
-            <a href="/" target="_blank" rel="noopener noreferrer"><Icon name="open" />Open website</a>
+            <a href={siteAddress(state.version)} target="_blank" rel="noopener noreferrer"><Icon name="open" />Open website</a>
           </li>
           <li>
             <button type="button" className={view === 'settings' ? 'active' : ''} aria-current={view === 'settings' ? 'page' : undefined} onClick={() => show('settings')}>
@@ -173,7 +184,8 @@ export default function Workspace({ user }: { user: User }) {
 
       {isPublishing && (
         <PublishDialog
-          store={store} state={state} onClose={() => setIsPublishing(false)}
+          store={store} state={state} site={site} onClose={() => setIsPublishing(false)}
+          onNotStarted={() => setNotStarted(store.getState().version)}
           onFix={key => {
             setStrictSections([...strictSections, key]);
             setIsPublishing(false);

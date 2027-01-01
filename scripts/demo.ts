@@ -6,7 +6,7 @@ const editor = 'demo@example.com';
 const response = await fetch(`http://${process.env.FIRESTORE_EMULATOR_HOST}/v1/projects/demo-ella/databases/(default)/documents/editors/${editor}`, {
   method: 'PATCH',
   headers: { Authorization: 'Bearer owner', 'Content-Type': 'application/json' },
-  body: JSON.stringify({ fields: {} }),
+  body: JSON.stringify({ fields: { name: { stringValue: 'Ella' } } }),
 });
 if (!response.ok) throw new Error(`The test database did not accept the demo editor (${response.status})`);
 
