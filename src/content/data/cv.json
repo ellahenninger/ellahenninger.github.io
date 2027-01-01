@@ -7,6 +7,11 @@
       "lane": "Studies",
       "items": [
         {
+          "years": "Oct. 2026 - Dec. 2026",
+          "title": "Research Stay in Santa Barbara",
+          "content": "Bren School of Environmental Management/Political Science\nFaculty host: Mark Buntaine"
+        },
+        {
           "years": "since July 2023",
           "title": "PhD in Political Science – ETH Zurich",
           "short": "ETH Zurich",
@@ -157,7 +162,7 @@
       "layout": "list",
       "items": [
         {
-          "content": "2026 SPSA"
+          "content": "2026 SPSA, EPSS, APSA"
         },
         {
           "content": "2025 Environmental Politics and Governance, ECPR, SPSA"
