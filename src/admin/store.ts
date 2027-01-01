@@ -37,6 +37,7 @@ export class CmsStore {
   private revisions = new Map<SectionKey, number>();
   private theirs = new Map<SectionKey, { content: unknown; rev: number }>();
   private hasDraft = new Set<SectionKey>();
+  private isInDatabase = new Set<SectionKey>();
   private timer: number | undefined;
   private saving: Promise<void> | null = null;
   private stops: (() => void)[] = [];
@@ -75,6 +76,7 @@ export class CmsStore {
           if (!isSection(id)) continue;
           const content = cleanSection(id, JSON.parse(data.json));
           Object.assign(published, { [id]: content });
+          this.isInDatabase.add(id);
           if (!this.hasDraft.has(id) && !this.state.unsaved.includes(id)) Object.assign(drafts, { [id]: content });
         }
         publishedReady = true;
@@ -195,6 +197,11 @@ export class CmsStore {
     const batch = writeBatch(db);
     for (const key of keys) {
       batch.set(doc(db, 'published', key), { json: JSON.stringify(cleanSection(key, this.state.drafts[key])) });
+    }
+    // The website is built from the database alone, so it always has to hold every section
+    for (const key of sectionKeys) {
+      if (keys.includes(key) || this.isInDatabase.has(key)) continue;
+      batch.set(doc(db, 'published', key), { json: JSON.stringify(cleanSection(key, this.state.published[key])) });
     }
     batch.set(doc(db, 'published', 'meta'), { version });
     await batch.commit();

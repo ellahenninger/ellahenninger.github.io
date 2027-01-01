@@ -62,7 +62,7 @@ The key can only start and stop updates of the website. It cannot change the cod
 
 | What | Where |
 | --- | --- |
-| Content the site is built from | `src/content/data/*.json` |
+| Backup of the published content, written by each update | `src/content/data/*.json` |
 | Fields, help texts and checks | `src/content/schema.ts` |
 | The editor | `src/admin/`, served at `/admin/` |
 | Access rules of the database | `firestore.rules` |
@@ -70,6 +70,6 @@ The key can only start and stop updates of the website. It cannot change the cod
 | Workflow behind the Publish button | `.github/workflows/publish.yml` |
 
 - **Try it without a Firebase project:** `npm run cms:demo` starts the editor with a test database on your computer. It needs the Firebase CLI and Java 21 or later.
-- **Content belongs to the editor once something has been published there.** Each update overwrites the JSON files of the published parts, so change texts in the editor, not in the files.
-- **History:** each update commits the content to `main`, so older texts can be found with `git log src/content/data`.
+- **The database is the only place to edit content.** The first publish stores every part of the website there.
+- **The files in `src/content/data` and `public/uploads` are an automatic backup.** Each update overwrites them and commits them to `main`, so do not edit them by hand. Older texts can be found with `git log -p src/content/data`.
 - **Bad content never goes online:** if a check fails, the workflow stops and the website stays as it is.
