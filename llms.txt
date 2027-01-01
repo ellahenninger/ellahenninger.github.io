@@ -1,0 +1,53 @@
+# Ella Henninger
+
+> Political Scientist, Doctoral Researcher at ETH Zurich. Interested in the politics of environmental governance in diverse contexts, exploring how different stakeholders influence governments' mitigation efforts, and in what shapes public opinion on environmental policies.
+
+Research interests: Environmental attitudes, Air pollution, Political trust, Majority World, Survey research
+
+I am a fourth-year doctoral student at ETH Zurich, Switzerland in the IPEEP (International Political Economy and Environmental Politics) Group which is part of the CIS (Center for Comparative and International Studies).
+
+My research interests center on how environmental governance takes shape and how citizens respond to it. I examine which actors influence pollution mitigation across different contexts, assessing their incentives and capacities through qualitative and mixed methods. I also study public opinion, focusing on the role of policy design for environmental policy support, in interaction with political trust, using quantitative (experimental) methods. In addition, I am starting to focus on how people across European societies think about structural change (climate change, technological change, rising inequality) and the policies to address it.
+
+My work has been published in PNAS, Global Environmental Politics, PLOS Climate, Ecological Economics, and The Journal of Environment & Development. I have acted as a reviewer for articles submitted to the British Journal of Political Science, Journal of European Public Policy, Environmental Politics, Global Environmental Politics, and Environment and Development Economics.
+
+## Pages
+
+- [Ella Henninger – Doctoral Researcher at ETH Zurich](https://ellahenninger.github.io/): Ella Henninger, Political Scientist, Doctoral Researcher at ETH Zurich. Interested in the politics of environmental governance in diverse contexts, exploring how different stakeholders influence governments' mitigation efforts, and in what shapes public opinion on environmental policies.
+- [About – Ella Henninger](https://ellahenninger.github.io/about/): I am a fourth-year doctoral student at ETH Zurich, Switzerland in the IPEEP (International Political Economy and Environmental Politics) Group which is part of the CIS (Center for Comparative and International Studies). My research interests center on how environmental governance takes shape and…
+- [Research – Ella Henninger](https://ellahenninger.github.io/research/): Publications, work in progress and policy briefs by Ella Henninger on environmental attitudes, air pollution, political trust, Majority World, survey research.
+- [Teaching – Ella Henninger](https://ellahenninger.github.io/teaching/): Courses taught by Ella Henninger, Political Scientist, Doctoral Researcher at ETH Zurich.
+- [Curriculum Vitae – Ella Henninger](https://ellahenninger.github.io/cv/): Curriculum vitae of Ella Henninger, Political Scientist, Doctoral Researcher at ETH Zurich: education, work experience, publications and conferences.
+
+## Publications
+
+- [Who Shapes Air Pollution Governance? How Economic Development, Democracy, and Data Condition Stakeholder Influence in Six Majority World Cities](https://ellahenninger.github.io/research/contextual-stakeholder-influence/): Ella Henninger, E. Keith Smith, Thomas Bernauer (Global Environmental Politics (accepted), 2026). Paper on how context shapes which stakeholders are most influential in shaping governments` mitigation agendas. Currently under review at Global Environmental Politics.
+- [Strong demand for clean air policies in Majority World cities](https://www.nature.com/articles/s44284-026-00451-x): E. Keith Smith, Ella Henninger, Camille Fournier de Laurière, Vally Koubi, Raeesa Moolla, Liam Beiser-McGrath, Thomas Bernauer (Nature Cities, 2026). Paper on perceptions of air pollution and support for mitigation policies in four Majority World cities.
+- [Global blind spots in air pollution public opinion: an LLM-assisted mapping of research coverage and survey availability](https://iopscience.iop.org/article/10.1088/1748-9326/ae7132/meta): Ella Henninger, Camille Fournier de Lauriere, Andina Nabilla, Raeesa Moolla, E. Keith Smith (Environmental Research Letters, 2026). Paper on the state of research on public views on air pollution, using a novel LLM-assisted workflow to map the literature and survey item coverage.
+- [Shifting environmental pollution abroad contributes to lower emissions in democracies](https://journals.plos.org/climate/article?id=10.1371/journal.pclm.0000602): Thomas Bernauer, Tobias Böhmelt, Ella Henninger (PLOS Climate, 2025). Publication on how pollution offshoring improves environmental records of democracies.
+- [Persistent inequalities in global air quality monitoring should not delay pollution mitigation](https://www.pnas.org/doi/abs/10.1073/pnas.2423259122): E. Keith Smith, Camille Fournier de Laurière, Ella Henninger (Proceedings of the National Academy of Sciences, 2025). Publication on inequalities in global air quality monitoring and implications for pollution mitigation.
+- [Can Democracy Protect Lower-Income Countries From Becoming Pollution Havens?](https://journals.sagepub.com/doi/full/10.1177/10704965251317436): Thomas Bernauer, Tobias Böhmelt, Ella Henninger (The Journal of Environment & Development, 2025). Publication on democracy mitigating pollution haven effects in lower-income countries.
+- [Beyond the haze: Decomposing the effect of economic inequality on global air quality from 2000 to 2020](https://www.sciencedirect.com/science/article/pii/S0921800924001071): Ella Henninger, E. Keith Smith (Ecological Economics, 2024). Study on relationship between economic inequality and air pollution within and between countries.
+- [The Impact of Traffic and Meteorology on Urban Particle Mass and Particle Number Concentrations: Student-Led Studies Using Mobile Measurements before, during, and after the COVID-19 Pandemic Lockdowns](https://www.mdpi.com/2073-4433/13/1/62): Klemm et al. (Atmosphere, 2021). Student-led study on Covid effects on urban air pollution, using a cargo bicycle.
+
+## Work in progress
+
+- [Building Bridges: Actor Involvement, Political Trust, and Environmental Policy Support](https://ellahenninger.github.io/research/trust/): Ella Henninger. Paper project on the role of actor involvement in increasing policy support among low-trusting individuals in Accra, Johannesburg, Jakarta, and Delhi.
+- [(Un)fair to Me - (Un)fair to You? Distributional Implications of Policies and Their Effect on Fairness and Policy Support](https://ellahenninger.github.io/research/fairness/): Ella Henninger, Liam Beiser-McGrath, Vally Koubi. Paper project on how different distributional policy designs shape fairness perceptions and support in Delhi and Jakarta.
+- [Pollution, Government (Dis)satisfaction, and Demand for Abatement Policies](https://ellahenninger.github.io/research/jop/): Ella Henninger, E. Keith Smith. Paper project on the effect of pollution on political attitudes in Accra, using daily variation in pollution levels as plausibly exogeneous treatment.
+- [Citizens or the State: Trust and Responsibility Attribution for Pollution Mitigation Across 39 African Countries](https://ellahenninger.github.io/research/afrobarometer/): Ella Henninger, E. Keith Smith. Work in progress. In this paper, we study how trust shapes who citizens believe to be responsible for pollution mitigation.
+
+## Policy briefs
+
+- [Public support for clean-air action in polluted cities](https://www.nature.com/articles/s44284-026-00455-7): Ella Henninger, E. Keith Smith, Camille Fournier de Lauriere, Vally Koubi, Raeesa Moolla, Liam Beiser-McGrath, Thomas Bernauer (Nature Cities, 2026). Policy brief on public support for clean-air policies in four Majority World cities, based on a survey of over 11,000 respondents.
+- [What People Think and Want - Accra](https://ib.ethz.ch/research/current-projects/air-pollution/what-people-think/accra.html): Olga Kochkareva, Andina Nabilla, David N. Kollmann, Ella Henninger, Camille Fournier de Laurière, E. Keith Smith, Vally Koubi, Thomas Bernauer (2025). Policy brief on pollution perceptions and policy preferences in Accra, Ghana.
+- [What People Think and Want - Delhi](https://ib.ethz.ch/research/current-projects/air-pollution/what-people-think/delhi.html): David N. Kollmann, Andina Nabilla, Olga Kochkareva, Ella Henninger, Camille Fournier de Laurière,E. Keith Smith, Vally Koubi, Thomas Bernauer (2025). Policy brief on pollution perceptions and policy preferences in Delhi, India.
+- [What People Think and Want - Jakarta](https://ib.ethz.ch/research/current-projects/air-pollution/what-people-think/jakarta.html): Andina Nabilla, David N. Kollmann, Olga Kochkareva, Ella Henninger, Camille Fournier de Laurière, E. Keith Smith, Vally Koubi, Thomas Bernauer (2025). Policy brief on pollution perceptions and policy preferences in Jakarta, Indonesia.
+- [What People Think and Want - Johannesburg](https://ib.ethz.ch/research/current-projects/air-pollution/what-people-think/johannesburg.html): Andina Nabilla, David N. Kollmann, Olga Kochkareva, Ella Henninger, Camille Fournier de Laurière, E. Keith Smith, Vally Koubi, Thomas Bernauer (2025). Policy brief on pollution perceptions and policy preferences in Johannesburg, South Africa.
+
+## Profiles
+
+- [ETH profile](https://gess.ethz.ch/en/the-department/people/person-detail.MzE3MDEz.TGlzdC81MTIsNjE4MTIwODY=.html)
+- [Google Scholar](https://scholar.google.com/citations?user=MXXBKtsAAAAJ&hl=en)
+- [ORCID](https://orcid.org/0000-0001-5524-641X)
+- [LinkedIn](https://www.linkedin.com/in/ella-h-16b672226)
+- [GitHub](https://github.com/ellahenninger)

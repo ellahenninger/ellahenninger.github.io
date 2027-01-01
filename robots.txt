@@ -1,0 +1,5 @@
+# Search engines and AI agents are welcome here. A summary in plain text: https://ellahenninger.github.io/llms.txt
+User-agent: *
+Allow: /
+
+Sitemap: https://ellahenninger.github.io/sitemap.xml

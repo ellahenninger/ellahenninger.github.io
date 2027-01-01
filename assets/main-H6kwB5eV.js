@@ -1,0 +1,1 @@
+import{c as e,j as t,r as s,B as a}from"./index-BVq6Wmz8.js";import{A as p}from"./App-CfTGyE-j.js";import"./periods-BNA_6lxT.js";const o=document.getElementById("root"),r=t.jsx(s.StrictMode,{children:t.jsx(a,{children:t.jsx(p,{})})});o.dataset.page===location.pathname?e.hydrateRoot(o,r):e.createRoot(o).render(r);
