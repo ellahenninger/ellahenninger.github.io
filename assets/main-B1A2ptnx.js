@@ -1,1 +1,0 @@
-import{c as t,j as r,r as e}from"./index-_W3kRdps.js";import{B as o,A as s}from"./App-wq38_OFg.js";import"./periods-BsSFjCD-.js";t.createRoot(document.getElementById("root")).render(r.jsx(e.StrictMode,{children:r.jsx(o,{children:r.jsx(s,{})})}));
