@@ -4,6 +4,7 @@ You edit the website at **https://ellahenninger.github.io/admin/**. Sign in with
 
 - After signing in, a short welcome shows your last login in this browser. **Los geht’s** opens the editor.
 - Changes are saved as a draft while you type. The preview on the right shows how they will look.
+- Every part has its own address, for example `/admin/research/`, so you can bookmark it or send it to the other editor.
 - Nobody else sees a draft until you press **Publish**. The website is then updated, which takes about a minute. The top of the editor shows **Website is updating…** and then **Website is up to date**.
 - A blue dot marks a part with changes that are not published yet. **Undo changes** goes back to the published version.
 - Images and PDFs are uploaded in the form. Large images are made smaller for you. A PDF can have up to 0.9 MB.

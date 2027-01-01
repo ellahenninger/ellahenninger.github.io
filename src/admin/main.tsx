@@ -1,5 +1,6 @@
 import { StrictMode, Suspense, lazy } from 'react';
 import { createRoot } from 'react-dom/client';
+import { BrowserRouter } from 'react-router-dom';
 import '../fonts';
 import '../index.css';
 import './admin.css';
@@ -10,7 +11,7 @@ const Gate = lazy(() => import('./Gate'));
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     {isConnected ? (
-      <Suspense fallback={null}><Gate /></Suspense>
+      <BrowserRouter basename="/admin"><Suspense fallback={null}><Gate /></Suspense></BrowserRouter>
     ) : (
       <main className="cms-message">
         <h1>Edit the website</h1>

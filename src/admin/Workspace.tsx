@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { signOut } from 'firebase/auth';
 import type { User } from 'firebase/auth';
 import { checkSection, cleanSection, schema, sectionKeys } from '../content/schema';
@@ -22,6 +23,16 @@ function tidy(drafts: ReturnType<CmsStore['getState']>['drafts']) {
   return Object.fromEntries(sectionKeys.map(key => [key, cleanSection(key, drafts[key])])) as unknown as typeof drafts;
 }
 
+type View = SectionKey | 'settings';
+
+const addressOf = (view: View) => `/${view}/`;
+
+/** The page in the address, for example /admin/research/. Without one, it is Home. */
+function useView(): View {
+  const name = useLocation().pathname.split('/')[1];
+  return name === 'settings' ? name : sectionKeys.find(key => key === name) ?? 'home';
+}
+
 const icons: Record<SectionKey, IconName> = {
   home: 'home', about: 'about', research: 'research', teaching: 'teaching', cv: 'cv', contact: 'contact',
 };
@@ -29,13 +40,15 @@ const icons: Record<SectionKey, IconName> = {
 export default function Workspace({ user }: { user: User }) {
   const [store] = useState(() => new CmsStore());
   const state = useSyncExternalStore(store.subscribe, store.getState);
-  const [view, setView] = useState<SectionKey | 'settings'>('home');
+  const view = useView();
+  const navigate = useNavigate();
   const [device, setDevice] = useState<Device>(() => (window.innerWidth <= 700 ? 'phone' : 'computer'));
   /** Small screens show either the form or the preview */
   const [pane, setPane] = useState<'edit' | 'preview'>('edit');
   const [isPublishing, setIsPublishing] = useState(false);
   const [strictSections, setStrictSections] = useState<SectionKey[]>([]);
-  const [reverting, setReverting] = useState(false);
+  /** Part for which undoing is being confirmed */
+  const [reverting, setReverting] = useState<View | null>(null);
   const { drafts, unsaved, conflicts } = state;
   const changed = changedSections(state);
   const [notStarted, setNotStarted] = useState<number | null>(null);
@@ -67,11 +80,10 @@ export default function Workspace({ user }: { user: User }) {
     return () => window.removeEventListener('keydown', saveNow);
   }, [store]);
 
-  function show(next: SectionKey | 'settings') {
-    setView(next);
-    setReverting(false);
-    if (next === 'settings') setPane('edit');
-  }
+  const pageTitle = view === 'settings' ? 'Settings' : schema[view].title;
+  useEffect(() => {
+    document.title = `${pageTitle} – Edit Ella Henninger`;
+  }, [pageTitle]);
 
   async function leave() {
     await store.save();
@@ -124,26 +136,29 @@ export default function Workspace({ user }: { user: User }) {
         <ul style={{ '--at': view === 'settings' ? undefined : sectionKeys.indexOf(view) } as React.CSSProperties}>
           {sectionKeys.map(key => (
             <li key={key}>
-              <button
-                type="button" className={view === key ? 'active' : ''} aria-current={view === key ? 'page' : undefined}
+              <Link
+                to={addressOf(key)} className={view === key ? 'active' : ''} aria-current={view === key ? 'page' : undefined}
                 onClick={event => {
                   event.currentTarget.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
-                  show(key);
+                  setReverting(null);
                 }}
               >
                 <Icon name={icons[key]} />
                 {schema[key].title}
                 {changed.includes(key) && <span className="cms-dot"><span>changed</span></span>}
-              </button>
+              </Link>
             </li>
           ))}
           <li className="cms-nav-end">
             <a href={siteAddress(state.version)} target="_blank" rel="noopener noreferrer"><Icon name="open" />Open website</a>
           </li>
           <li>
-            <button type="button" className={view === 'settings' ? 'active' : ''} aria-current={view === 'settings' ? 'page' : undefined} onClick={() => show('settings')}>
+            <Link
+              to={addressOf('settings')} className={view === 'settings' ? 'active' : ''} aria-current={view === 'settings' ? 'page' : undefined}
+              onClick={() => setPane('edit')}
+            >
               <Icon name="settings" />Settings
-            </button>
+            </Link>
           </li>
           <li><button type="button" title={user.email ?? ''} onClick={leave}><Icon name="leave" />Sign out</button></li>
         </ul>
@@ -154,14 +169,14 @@ export default function Workspace({ user }: { user: User }) {
           <>
             <div className="cms-form-head">
               <h1>{section.title}</h1>
-              {changed.includes(view) && !conflicts.includes(view) && (reverting ? (
+              {changed.includes(view) && !conflicts.includes(view) && (reverting === view ? (
                 <span>
                   Undo all changes since the last publish?{' '}
-                  <button type="button" className="cms-danger" onClick={() => { store.revert(view); setReverting(false); }}>Yes, undo</button>{' '}
-                  <button type="button" className="cms-quiet" onClick={() => setReverting(false)}>Keep</button>
+                  <button type="button" className="cms-danger" onClick={() => { store.revert(view); setReverting(null); }}>Yes, undo</button>{' '}
+                  <button type="button" className="cms-quiet" onClick={() => setReverting(null)}>Keep</button>
                 </span>
               ) : (
-                <button type="button" className="cms-quiet" onClick={() => setReverting(true)}>Undo changes</button>
+                <button type="button" className="cms-quiet" onClick={() => setReverting(view)}>Undo changes</button>
               ))}
             </div>
             {section.help && <p className="cms-help">{section.help}</p>}
@@ -190,7 +205,7 @@ export default function Workspace({ user }: { user: User }) {
             setStrictSections([...strictSections, key]);
             setIsPublishing(false);
             setPane('edit');
-            show(key);
+            navigate(addressOf(key));
           }}
         />
       )}
